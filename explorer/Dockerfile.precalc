@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+# Zero-PyTorch / Zero-HDF5 Precalculated Explorer Image (~200 MB vs ~1.5+ GB PyTorch image)
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app \
+    ECG_EXPLORER_MODE=precalc \
+    ECG_PRECALC_DIR=/app/explorer/precalc
+
+WORKDIR /app
+
+# Minimal OS dependency for Docker healthcheck
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install lightweight FastAPI + NumPy deps ONLY (no PyTorch / SciPy / h5py)
+COPY explorer/requirements-precalc.txt /app/explorer/requirements-precalc.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r /app/explorer/requirements-precalc.txt
+
+# Copy pure-NumPy core modules, explorer backend/frontend, and gzipped precalculated snapshot
+COPY src/__init__.py /app/src/__init__.py
+COPY src/utils.py /app/src/utils.py
+COPY src/concepts/__init__.py /app/src/concepts/__init__.py
+COPY src/concepts/schema.py /app/src/concepts/schema.py
+COPY src/concepts/interventions.py /app/src/concepts/interventions.py
+COPY src/concepts/counterfactuals.py /app/src/concepts/counterfactuals.py
+COPY explorer/app.py /app/explorer/app.py
+COPY explorer/index.html /app/explorer/index.html
+COPY explorer/static/ /app/explorer/static/
+COPY explorer/precalc/ /app/explorer/precalc/
+
+RUN useradd --create-home --shell /bin/bash appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+
+EXPOSE 8042
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:8042/health || exit 1
+
+CMD ["uvicorn", "explorer.app:app", "--host", "0.0.0.0", "--port", "8042"]

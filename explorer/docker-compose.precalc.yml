@@ -1,0 +1,15 @@
+services:
+  explorer-precalc:
+    build:
+      context: ..
+      dockerfile: explorer/Dockerfile.precalc
+    image: ecg-age-sex-cbm-explorer-precalc:latest
+    container_name: ecg-age-sex-cbm-explorer-precalc
+    ports:
+      - "${EXPLORER_HOST:-127.0.0.1}:${EXPLORER_PORT:-8042}:8042"
+    environment:
+      ECG_EXPLORER_MODE: "precalc"
+      ECG_PRECALC_DIR: "/app/explorer/precalc"
+      ECG_RECORD_CACHE_SIZE: "${ECG_RECORD_CACHE_SIZE:-64}"
+      ECG_CORS_ORIGINS: "${ECG_CORS_ORIGINS:-http://127.0.0.1:8042,http://localhost:8042}"
+    restart: unless-stopped

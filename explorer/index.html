@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>ECG-AgeSex-CBM · Interpretable 12-Lead Age &amp; Sex Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="static/styles.css" />
+</head>
+
+<body>
+  <header class="site-topbar">
+    <div class="page-wrap topbar-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="#top">
+          <span class="brand-thin">ECG-AgeSex</span> <span class="brand-bold">CBM &amp; CEM</span>
+        </a>
+        <span class="brand-sub">100 &amp; 500 Hz Calibrated mV · PTB-XL &amp; OOD</span>
+      </div>
+
+      <nav class="primary-nav" role="tablist" aria-label="Explorer Views">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="workspace" id="tab-btn-workspace">
+          Workspace
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="benchmarks" id="tab-btn-benchmarks">
+          Benchmarks &amp; Attributions
+        </button>
+      </nav>
+
+      <div id="mode-badge" class="badge">
+        <span class="spinner" aria-hidden="true"></span> Initializing…
+      </div>
+    </div>
+    <div id="global-loading-bar" class="global-loading-bar" aria-hidden="true"></div>
+  </header>
+
+  <main id="top" class="page-wrap">
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 1: WORKSPACE                                                     -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-workspace" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-workspace">
+      <div class="masthead-compact">
+        <div class="masthead-copy">
+          <span class="masthead-kicker">Interpretable 12-Lead ECG · Age &amp; Biological Sex</span>
+          <h1 class="masthead-h1">
+            <span class="name-light">Calibrated Waveform Bottlenecks</span>
+            <span class="name-bold">with Causal Concept Interventions</span>
+          </h1>
+        </div>
+        <div class="paradigm-pills" aria-label="Model families">
+          <span class="p-pill p-pill--cbm" title="2-stage sequential bottleneck: zero task gradient leakage">cbm_detached</span>
+          <span class="p-pill p-pill--cbm" title="Jointly trained linear concept bottleneck">cbm_joint</span>
+          <span class="p-pill p-pill--cem" title="Non-saturating continuous, presence &amp; 2π-periodic angle concept embeddings">cem</span>
+          <span class="p-pill" title="Shared encoder with auxiliary concept head">multitask</span>
+          <span class="p-pill" title="Unconstrained ResNet baseline">blackbox</span>
+        </div>
+      </div>
+
+      <!-- ── Controls & Record Browser ──────────────────────────────────── -->
+      <section class="controls" aria-label="Dataset, Model, and Record Filters">
+        <div class="control-row control-row--primary">
+          <div class="ctrl-field">
+            <label for="dataset-select">Dataset</label>
+            <select id="dataset-select">
+              <option value="">Loading datasets…</option>
+            </select>
+          </div>
+
+          <div class="ctrl-field ctrl-field--wide">
+            <label for="model-select">Model Run</label>
+            <select id="model-select">
+              <option value="">Loading models…</option>
+            </select>
+          </div>
+
+          <div class="ctrl-meta-pills">
+            <span id="concept-set-pill" class="meta-pill">—</span>
+            <span id="model-info-pill" class="meta-pill">—</span>
+          </div>
+        </div>
+
+        <div id="best-models-bar" class="best-models-bar" aria-label="Best models by task"></div>
+
+        <div class="control-row control-row--filters">
+          <div class="ctrl-field">
+            <label for="filter-superclass">Superclass</label>
+            <select id="filter-superclass">
+              <option value="">All</option>
+              <option value="NORM">NORM</option>
+              <option value="MI">MI</option>
+              <option value="STTC">STTC</option>
+              <option value="CD">CD</option>
+              <option value="HYP">HYP</option>
+            </select>
+          </div>
+
+          <div class="ctrl-field">
+            <label for="filter-sex">Sex</label>
+            <select id="filter-sex">
+              <option value="">All</option>
+              <option value="1">Male (1)</option>
+              <option value="0">Female (0)</option>
+            </select>
+          </div>
+
+          <div class="ctrl-field">
+            <label for="filter-age-min">Age</label>
+            <div class="age-range-inputs">
+              <input id="filter-age-min" type="number" min="18" max="89" placeholder="18" title="Minimum age (years)" />
+              <span class="range-sep">–</span>
+              <input id="filter-age-max" type="number" min="18" max="89" placeholder="89" title="Maximum age (years)" />
+            </div>
+          </div>
+
+          <label class="chk-inline" title="Show only 0_clean audited records">
+            <input id="filter-clean" type="checkbox" />
+            <span>0_clean only</span>
+          </label>
+
+          <div class="ctrl-field ctrl-field--search">
+            <label for="filter-q">Search</label>
+            <input id="filter-q" type="text" placeholder="Record ID / dx…" />
+          </div>
+
+          <button id="clear-filters-btn" class="secondary-btn small-btn" type="button">Clear Filters</button>
+        </div>
+
+        <!-- Paginated Record List -->
+        <div class="record-browser">
+          <div class="record-browser-bar">
+            <div class="record-browser-title">
+              Records <span id="records-total-label" class="mono-muted">(0)</span>
+            </div>
+            <div class="pagination-controls">
+              <button id="page-prev-btn" class="secondary-btn small-btn" type="button" disabled>‹ Prev Page</button>
+              <span id="page-info-label" class="mono-muted">Page 1 / 1</span>
+              <button id="page-next-btn" class="secondary-btn small-btn" type="button" disabled>Next Page ›</button>
+              <span class="divider-v"></span>
+              <button id="rec-prev-btn" class="secondary-btn small-btn" type="button" title="Previous record">↑ Prev</button>
+              <button id="rec-next-btn" class="secondary-btn small-btn" type="button" title="Next record">Next ↓</button>
+            </div>
+          </div>
+          <div id="record-list-wrap" class="record-list-wrap">
+            <table class="record-table" aria-label="Filtered ECG records">
+              <thead>
+                <tr>
+                  <th>Record ID</th>
+                  <th>Age</th>
+                  <th>Sex</th>
+                  <th>Decade</th>
+                  <th>Superclasses</th>
+                  <th>Quality</th>
+                </tr>
+              </thead>
+              <tbody id="record-list-body">
+                <tr><td colspan="6" class="hint-cell">Loading records…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 12-Lead Calibrated mV ECG Viewer ───────────────────────────── -->
+      <section class="card viewer-card" id="ecg-viewer-card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">01</span> 12-Lead Calibrated Physical mV ECG
+            <span id="record-meta" class="meta-label">Select a record</span>
+          </h2>
+          <div class="viewer-toolbar">
+            <div class="tab-group" id="ecg-view-toggle" role="group" aria-label="ECG layout">
+              <button class="tab-btn active" data-view="single" type="button">Single Lead</button>
+              <button class="tab-btn" data-view="grid4x3" type="button">12-Lead 4×3</button>
+            </div>
+            <label class="chk-inline" title="Lock Y-axis to standard ±1.5 mV clinical scale">
+              <input id="ecg-fixed-scale-chk" type="checkbox" />
+              <span>Fixed ±1.5 mV</span>
+            </label>
+            <span id="ecg-hover-readout" class="hover-readout">Hover waveform for (t, mV)</span>
+          </div>
+        </div>
+
+        <div id="lead-pills-bar" class="lead-pills-bar" role="group" aria-label="Select ECG lead"></div>
+        <div id="ecg-svg-container" class="ecg-svg-container">
+          <div class="hint"><span class="spinner" aria-hidden="true"></span> Waiting for ECG waveform…</div>
+        </div>
+      </section>
+
+      <!-- ── Prediction & Concept Intervention Workspace ────────────────── -->
+      <div class="workspace-grid">
+        <!-- Age & Sex Prediction Card -->
+        <section class="card pred-card" id="prediction-card">
+          <div class="section-header">
+            <h2 class="cv-heading">
+              <span class="act-num">02</span> Age &amp; Sex Prediction
+            </h2>
+            <div id="delta-badges" class="delta-badges"></div>
+          </div>
+
+          <div id="prediction-loading" class="loading-pill" style="display:none">
+            <span class="spinner" aria-hidden="true"></span><span>Running inference…</span>
+          </div>
+
+          <!-- ECG-Age Block -->
+          <div id="age-pred-block" class="pred-subblock">
+            <div class="pred-subhead">
+              <span class="subblock-title">Predicted ECG-Age</span>
+              <span id="age-unc-label" class="mono-muted"></span>
+            </div>
+            <div class="age-kpi-row">
+              <div class="age-kpi">
+                <div class="age-kpi-val" id="age-pred-val">—</div>
+                <div class="age-kpi-lbl">Predicted ± σ</div>
+              </div>
+              <div class="age-kpi">
+                <div class="age-kpi-val" id="age-true-val">—</div>
+                <div class="age-kpi-lbl">Chronological Age</div>
+              </div>
+              <div class="age-kpi">
+                <div class="age-kpi-val" id="age-gap-val">—</div>
+                <div class="age-kpi-lbl">Δ_age (ŷ − y)</div>
+              </div>
+            </div>
+            <div id="age-baseline-compare" class="baseline-compare-line"></div>
+            <div class="subblock-caption">6-Class Decade Probabilities (<code>&lt;40</code> … <code>80+</code>)</div>
+            <div id="age-bins-chart" class="d3-chart-box"></div>
+          </div>
+
+          <!-- Biological Sex Block -->
+          <div id="sex-pred-block" class="pred-subblock">
+            <div class="pred-subhead">
+              <span class="subblock-title">Biological Sex · P(Male)</span>
+              <span id="sex-true-badge" class="meta-pill"></span>
+            </div>
+            <div id="sex-gauge-chart" class="d3-chart-box"></div>
+            <div id="sex-baseline-compare" class="baseline-compare-line"></div>
+          </div>
+        </section>
+
+        <!-- Interactive Concept Intervention Panel -->
+        <section class="card concepts-card" id="concepts-card">
+          <div class="section-header">
+            <h2 class="cv-heading">
+              <span class="act-num">03</span> Concept Bottleneck &amp; Live Interventions
+            </h2>
+            <div class="intervention-actions">
+              <label class="chk-inline" title="Apply physiological wave-absence & QTc coupling rules">
+                <input id="preserve-coupling-chk" type="checkbox" checked />
+                <span>Preserve Coupling</span>
+              </label>
+              <button id="apply-gt-btn" class="secondary-btn small-btn" type="button"
+                title="Clamp all observed ground-truth concepts from 500 Hz NeuroKit2">
+                Apply GT Concepts
+              </button>
+              <button id="reset-int-btn" class="secondary-btn small-btn" type="button" disabled>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div id="intervention-note" class="intervention-note">
+            Select a record and model to inspect concept activations, uncertainty, and learned weights.
+          </div>
+
+          <!-- Predefined Counterfactual Steering Bar -->
+          <div id="counterfactual-bar" class="cf-bar">
+            <div class="cf-bar-head">
+              <span class="cf-bar-label">Auto Counterfactuals (Steer Class / Age)</span>
+              <div class="cf-controls">
+                <label class="cf-max-lbl" for="cf-max-edits-select" title="Maximum concepts modified automatically">
+                  Max Edits
+                  <select id="cf-max-edits-select">
+                    <option value="3">3</option>
+                    <option value="5" selected>5</option>
+                    <option value="8">8</option>
+                    <option value="38">All</option>
+                  </select>
+                </label>
+                <label class="chk-inline" id="cf-keep-other-wrap" title="Keep the non-targeted task prediction near baseline when steering Age or Sex">
+                  <input id="cf-keep-other-chk" type="checkbox" checked />
+                  <span>Keep Other Task</span>
+                </label>
+              </div>
+            </div>
+            <div id="cf-preset-buttons" class="cf-presets"></div>
+            <div id="cf-result-banner" class="cf-banner" style="display:none"></div>
+          </div>
+
+          <div class="concept-legend-strip">
+            <span class="leg-item"><span class="swatch-bar"></span>Pred ± 1σ (norm)</span>
+            <span class="leg-item"><span class="dot-gt"></span>GT marker (observed)</span>
+            <span class="leg-item"><span class="pill-sample pill-sample--pos">+w</span>Age / Sex weight</span>
+            <span class="leg-item"><span class="pill-sample pill-sample--pin">PIN</span>Manual override</span>
+          </div>
+
+          <div id="concepts-groups-container" class="concepts-groups-container">
+            <div class="hint">No concept predictions loaded yet.</div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 2: BENCHMARKS & ATTRIBUTIONS                                     -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-benchmarks" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-benchmarks" style="display:none">
+      <div class="masthead-compact">
+        <div class="masthead-copy">
+          <span class="masthead-kicker">Dual-Rate Matrix (100/500 Hz) · Leakage Audits · Concept–Task Relationships · Zenodo 7610236</span>
+          <h1 class="masthead-h1">
+            <span class="name-light">PTB-XL Fold-10, Zero-Shot OOD</span>
+            <span class="name-bold">&amp; Concept Faithfulness Benchmarks</span>
+          </h1>
+        </div>
+        <div class="viewer-toolbar">
+          <div class="tab-group" id="bench-sr-filter" role="group" aria-label="Filter benchmarks by sampling rate">
+            <button class="tab-btn active" data-sr="ALL" type="button">All SR</button>
+            <button class="tab-btn" data-sr="100" type="button">100 Hz</button>
+            <button class="tab-btn" data-sr="500" type="button">500 Hz</button>
+          </div>
+          <div class="tab-group" id="bench-cs-filter" role="group" aria-label="Filter benchmarks by concept set">
+            <button class="tab-btn active" data-cs="ALL" type="button">All Concept Sets</button>
+            <button class="tab-btn" data-cs="rich" type="button">rich (38)</button>
+            <button class="tab-btn" data-cs="minimal_subset" type="button">minimal_subset (12)</button>
+            <button class="tab-btn" data-cs="minimal" type="button">minimal (12)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Best Models by Task Summary Cards -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">00</span> Best Models by Task (Both · Age · Sex)
+          </h2>
+        </div>
+        <div id="benchmarks-best-models" class="best-models-grid">
+          <div class="hint">Loading best models…</div>
+        </div>
+      </section>
+
+      <!-- PTB-XL Fold 10 Summary Table -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">01</span> PTB-XL Fold-10 Test Performance &amp; Leakage Audits
+            <span id="bench-runs-count" class="meta-label"></span>
+          </h2>
+        </div>
+        <div id="benchmarks-ptbxl-table" class="table-scroll">
+          <div class="hint">Loading benchmark summary…</div>
+        </div>
+      </section>
+
+      <!-- Zero-Shot OOD Summary Table -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">02</span> Zero-Shot External OOD Generalization (Georgia · Chapman-Shaoxing · CODE-15%)
+          </h2>
+        </div>
+        <div id="benchmarks-ood-table" class="table-scroll">
+          <div class="hint">Loading OOD summary…</div>
+        </div>
+      </section>
+
+      <!-- D3 Intervention Curves & Attributions -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">03</span> Test-Time Intervention Curves &amp; Run Attributions
+          </h2>
+          <div class="viewer-toolbar">
+            <label for="bench-run-select">Inspect Run</label>
+            <select id="bench-run-select"></select>
+            <div class="tab-group" id="bench-curve-metric-toggle" role="group" aria-label="Intervention curve metric">
+              <button class="tab-btn active" data-metric="age_mae" type="button">Age MAE ↓</button>
+              <button class="tab-btn" data-metric="sex_auroc" type="button">Sex AUROC ↑</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bench-viz-grid">
+          <div class="viz-panel">
+            <div class="pipe-panel-title">Intervention Curve (Solid: Uncertainty-Guided · Dashed: Random)</div>
+            <div id="bench-intervention-chart"></div>
+          </div>
+          <div class="viz-panel">
+            <div class="pipe-panel-title">Superclass-Stratified ECG-Age Gap Δ_age (yr)</div>
+            <div id="bench-superclass-chart"></div>
+          </div>
+        </div>
+
+        <div class="viz-panel" style="margin-top:0.85rem">
+          <div class="pipe-panel-title">Top Counterfactual Concept Sensitivities (Single-Concept Perturbation)</div>
+          <div id="bench-cf-chart"></div>
+        </div>
+      </section>
+
+      <!-- Zenodo 7610236 Extractor Audit -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">04</span> Zenodo 7610236 Concept Extractor Audit
+            <span id="zenodo-meta-label" class="meta-label"></span>
+          </h2>
+        </div>
+        <div id="zenodo-kpi-strip" class="kpi-strip"></div>
+        <div class="bench-viz-grid">
+          <div class="viz-panel">
+            <div class="pipe-panel-title">Zenodo 7610236 Overlapping Wave &amp; Interval Fidelity</div>
+            <div id="zenodo-overlap-table" class="table-scroll"></div>
+          </div>
+          <div class="viz-panel">
+            <div class="pipe-panel-title">All 42 Extracted Concepts · Coverage &amp; Age/Sex Correlations</div>
+            <div id="zenodo-sanity-table" class="table-scroll table-scroll--tall"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Concept–Task Relationships (Age vs. Sex) -->
+      <section class="card" id="relationships-section">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">05</span> Concept–Task Relationships (Age vs. Biological Sex)
+            <span id="rel-meta-label" class="meta-label"></span>
+          </h2>
+          <div class="viewer-toolbar">
+            <label for="rel-cohort-select">Cohort</label>
+            <select id="rel-cohort-select">
+              <option value="ptbxl_all">PTB-XL All (20.5k)</option>
+              <option value="ptbxl_test">PTB-XL Fold-10 (2.1k)</option>
+              <option value="ood_georgia_ecg">Georgia (8.8k OOD)</option>
+              <option value="ood_chapman_shaoxing">Chapman (29.3k OOD)</option>
+              <option value="ood_code15">CODE-15% (79.8k OOD)</option>
+              <option value="ood_pooled">OOD Pooled (117.9k)</option>
+            </select>
+            <div class="tab-group" id="rel-role-filter" role="group" aria-label="Filter by concept role">
+              <button class="tab-btn active" data-role="ALL" type="button">All</button>
+              <button class="tab-btn" data-role="Age-Dominant" type="button">Age-Dominant</button>
+              <button class="tab-btn" data-role="Sex-Dominant" type="button">Sex-Dominant</button>
+              <button class="tab-btn" data-role="Shared (Age & Sex)" type="button">Shared</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rel-kpi-strip" class="kpi-strip"></div>
+
+        <div class="bench-viz-grid">
+          <div class="viz-panel">
+            <div class="pipe-panel-title">Age vs. Sex Partial-Correlation Specificity Map (Click point for trajectory)</div>
+            <div id="rel-scatter-chart"></div>
+          </div>
+          <div class="viz-panel">
+            <div class="pipe-panel-title">Physiological Group Predictive Power (Train Folds 1–8 → Fold 10)</div>
+            <div class="viewer-toolbar" style="margin-bottom:0.35rem">
+              <div class="tab-group" id="rel-group-metric-toggle" role="group" aria-label="Group metric">
+                <button class="tab-btn active" data-gmetric="age_r2" type="button">Age R² ↑</button>
+                <button class="tab-btn" data-gmetric="sex_auroc" type="button">Sex AUROC ↑</button>
+              </div>
+            </div>
+            <div id="rel-group-chart"></div>
+          </div>
+        </div>
+
+        <div class="bench-viz-grid" style="margin-top:0.85rem">
+          <div class="viz-panel">
+            <div class="pipe-panel-title">
+              Sex-Stratified Aging Trajectory (Mean &amp; IQR Band)
+              <select id="rel-traj-concept" style="margin-left:0.5rem;max-width:170px"></select>
+            </div>
+            <div id="rel-trajectory-chart"></div>
+          </div>
+          <div class="viz-panel">
+            <div class="pipe-panel-title">Cross-Cohort Generalization &amp; Strongest Age×Sex Interactions</div>
+            <div class="viewer-toolbar" style="margin-bottom:0.35rem">
+              <div class="tab-group" id="rel-right-panel-toggle" role="group" aria-label="Relationship diagnostic view">
+                <button class="tab-btn active" data-rtab="stability" type="button">Profile &amp; Interactions</button>
+                <button class="tab-btn" data-rtab="alignment" type="button">Model Alignment</button>
+                <button class="tab-btn" data-rtab="collinearity" type="button">Collinearity</button>
+              </div>
+            </div>
+            <div id="rel-stability-box" class="table-scroll" style="max-height:245px;overflow-y:auto"></div>
+          </div>
+        </div>
+
+        <div class="table-scroll table-scroll--tall" style="margin-top:0.85rem" id="rel-concepts-table">
+          <div class="hint">Loading concept–task relationships…</div>
+        </div>
+      </section>
+    </section>
+
+    <footer class="minimal-footer">
+      <div class="minimal-footer-row">
+        <span>ECG-AgeSex-CBM · PTB-XL (Folds 1–8 / 9 / 10), Zenodo 7610236, Georgia, Chapman-Shaoxing &amp; CODE-15%</span>
+        <span class="meta-label">Calibrated 100/500 Hz mV · FastAPI + D3 v7 &amp; Static Bundle</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="static/d3.v7.min.js"></script>
+  <script src="static/main.js"></script>
+</body>
+
+</html>

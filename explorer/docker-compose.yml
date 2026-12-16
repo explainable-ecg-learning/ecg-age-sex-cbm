@@ -1,0 +1,23 @@
+services:
+  explorer:
+    build:
+      context: ..
+      dockerfile: explorer/Dockerfile
+      args:
+        TORCH_VERSION: "2.5.1"
+        TORCH_INDEX_URL: "${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}"
+    image: ecg-age-sex-cbm-explorer:latest
+    container_name: ecg-age-sex-cbm-explorer
+    ports:
+      - "${EXPLORER_HOST:-127.0.0.1}:${EXPLORER_PORT:-8042}:8042"
+    environment:
+      ECG_CACHE_DIR: "${ECG_CACHE_DIR:-}"
+      ECG_CACHE_DIR_500HZ: "${ECG_CACHE_DIR_500HZ:-}"
+      ECG_RUNS_DIR: "${ECG_RUNS_DIR:-}"
+      ECG_MODEL_CACHE_SIZE: "${ECG_MODEL_CACHE_SIZE:-8}"
+      ECG_RECORD_CACHE_SIZE: "${ECG_RECORD_CACHE_SIZE:-64}"
+      ECG_CORS_ORIGINS: "${ECG_CORS_ORIGINS:-http://127.0.0.1:8042,http://localhost:8042}"
+    volumes:
+      - "${HOST_CACHE_DIR:-../data/cache}:/app/data/cache:ro"
+      - "${HOST_RUNS_DIR:-../runs}:/app/runs:ro"
+    restart: unless-stopped
