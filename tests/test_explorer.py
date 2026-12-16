@@ -678,6 +678,32 @@ print("ZERO_TORCH_OK")
         self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
         self.assertIn("ZERO_TORCH_OK", proc.stdout)
 
+    def test_build_vercel_from_precalc_stdlib(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = Path(tmpdir) / "vercel_out"
+            script = f"""
+import sys
+for blocked in ("torch", "numpy", "h5py", "scipy", "sklearn", "yaml", "fastapi"):
+    sys.modules[blocked] = None
+from pathlib import Path
+from explorer.build_vercel_from_precalc import build_from_precalc
+build_from_precalc(precalc_dir=Path({str(self.precalc_dir)!r}), out_dir=Path({str(out_dir)!r}))
+print("STDLIB_BUILD_OK")
+"""
+            proc = subprocess.run(
+                [sys.executable, "-c", script],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
+            self.assertIn("STDLIB_BUILD_OK", proc.stdout)
+            html = (out_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn("window.ECG_STATIC_MODE = true", html)
+            self.assertTrue((out_dir / "static" / "manifest.json").is_file())
+            self.assertTrue((out_dir / "static" / "benchmarks.json").is_file())
+            self.assertTrue(any((out_dir / "static" / "records").rglob("*.json")))
+
 
 if __name__ == "__main__":
     unittest.main()

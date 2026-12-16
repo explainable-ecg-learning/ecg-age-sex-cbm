@@ -2,7 +2,7 @@
 
 Interpretable 12-lead ECG **Age** and **Sex** prediction using Concept Bottleneck Models (CBM), Continuous Concept Embedding Models (CEM), and matched Multi-Task / Black-Box baselines—trained strictly on **PTB-XL** (`strat_fold 1–8 / 9 / 10`) and evaluated zero-shot across **117,857** clean external ECGs (**Georgia 12-Lead ECG**, **Chapman-Shaoxing**, and **CODE-15%**) from [`explainable-ecg-learning/ecg-data-repo`](https://github.com/explainable-ecg-learning/ecg-data-repo).
 
-> **Status**: Complete (`T1`–`T24` done, `v0.8`, `38/38` unit tests passing, `27`-run dual-rate `100 Hz` + `500 Hz` PTB-XL Fold-10 + `117,857`-record zero-shot OOD benchmark, `9` benchmark tables in [`experiments/results/summary.md`](experiments/results/summary.md), `7` Concept–Task Relationship tables in [`experiments/results/concept_task_relationships.md`](experiments/results/concept_task_relationships.md), `15` 300-DPI figures in `assets/`, sharded `12.86 MB` Vercel bundle & `3.29 MB` gzipped zero-PyTorch precalc store verified per [`.agents/spec.md`](.agents/spec.md)).
+> **Status**: Complete (`T1`–`T24` done, `v0.8`, `39/39` unit tests passing, `27`-run dual-rate `100 Hz` + `500 Hz` PTB-XL Fold-10 + `117,857`-record zero-shot OOD benchmark, `9` benchmark tables in [`experiments/results/summary.md`](experiments/results/summary.md), `7` Concept–Task Relationship tables in [`experiments/results/concept_task_relationships.md`](experiments/results/concept_task_relationships.md), `15` 300-DPI figures in `assets/`, sharded `12.86 MB` Vercel bundle & `3.29 MB` gzipped zero-PyTorch precalc store verified per [`.agents/spec.md`](.agents/spec.md)).
 
 ### Key Findings & Storyline
 
@@ -217,8 +217,10 @@ docker compose up --build
 
 # Or build sharded static Vercel bundle (12.86 MB < 50 MB) + gzipped precalc store (3.29 MB)
 .venv/bin/python explorer/build_vercel.py --cache-dir data/cache/full --cache-dir-500hz data/cache/full_500hz --runs-dir runs/full --out-dir explorer/vercel --precalc-dir explorer/precalc
+# Or unpack directly from committed explorer/precalc/ in < 1s (zero third-party deps; auto-run by explorer/vercel.json with Root Directory = explorer)
+(cd explorer && python3 build_vercel_from_precalc.py --precalc-dir precalc --out-dir vercel)
 
-# 3. Re-run 100 Hz (19 runs) or 500 Hz (8 runs) dual-GPU suites, relationship analysis, or unit tests (38 tests)
+# 3. Re-run 100 Hz (19 runs) or 500 Hz (8 runs) dual-GPU suites, relationship analysis, or unit tests (39 tests)
 bash experiments/run_all.sh --full --gpu0 0 --gpu1 1 --workers 16
 bash experiments/run_500hz.sh --full --gpu0 0 --gpu1 1 --workers 16
 .venv/bin/python -m src.concept_relationships --cache-dir data/cache/full --runs-dir runs/full --out-dir experiments/results
@@ -247,7 +249,8 @@ explorer/
   precalc/                       # Gzipped sharded precalculated snapshot (3.29 MB) for fast zero-PyTorch deployment
   run.sh                         # Local Uvicorn launcher ([--precalc] [PORT] [HOST])
   build_vercel.py                # Sharded Vercel + --precalc-dir exporter (batched inference + precalculated counterfactuals)
-  Dockerfile* / docker-compose*.yml / .env.example / requirements-{explorer,precalc}.txt
+  build_vercel_from_precalc.py   # Zero-dependency stdlib unpacker (precalc/*.json.gz -> vercel/ in < 1s for explorer/vercel.json)
+  Dockerfile* / docker-compose*.yml / vercel.json / .env.example / requirements-{explorer,precalc}.txt
 src/
   __init__.py                    # Package version marker
   utils.py                       # Seeding, sex_is_male harmonization, age bins, ECE, bootstrap CIs
@@ -259,7 +262,7 @@ src/
   evaluate.py                    # Fold-10 metrics, uncertainty, interventions, counterfactuals & patient-grouped leakage probes
   eval_ood.py                    # Zero-shot OOD evaluator (Georgia, Chapman-Shaoxing, CODE-15%)
   visualize.py                   # 300 DPI publication figure generator (15 PNGs in assets/)
-tests/                           # test_{counterfactuals,schema,data,models,eval,explorer,extractor,pipeline,relationships}.py (38 tests)
+tests/                           # test_{counterfactuals,schema,data,models,eval,explorer,extractor,pipeline,relationships}.py (39 tests)
 .dockerignore                    # Docker context exclusions
 requirements.txt                 # Core PyTorch & ECG dependencies
 ```
