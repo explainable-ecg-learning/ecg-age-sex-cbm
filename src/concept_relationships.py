@@ -750,7 +750,7 @@ def _extract_model_head_weights(
     if ckpt.get("concept_set") != "rich":
         return None, None
     mtype = ckpt.get("config", {}).get("model", {}).get("type", ckpt.get("model_type"))
-    if mtype not in {"cbm_detached", "cbm_joint"}:
+    if mtype not in {"cbm_independent", "cbm_detached", "cbm_joint"}:
         return None, None
 
     state = ckpt["model_state"]
@@ -860,6 +860,10 @@ def _compute_model_alignment(
         ("sr_100_vs_500_sex_cbm_detached", "rich_both_cbm_detached", "rich_both_cbm_detached_500hz", "w_sex"),
         ("sr_100_vs_500_age_cem", "rich_both_cem", "rich_both_cem_500hz", "cf_age"),
         ("sr_100_vs_500_sex_cem", "rich_both_cem", "rich_both_cem_500hz", "cf_sex"),
+        ("indep_vs_seq_age_rich_100hz", "rich_both_cbm_independent", "rich_both_cbm_detached", "w_age"),
+        ("indep_vs_seq_sex_rich_100hz", "rich_both_cbm_independent", "rich_both_cbm_detached", "w_sex"),
+        ("indep_vs_seq_age_rich_500hz", "rich_both_cbm_independent_500hz", "rich_both_cbm_detached_500hz", "w_age"),
+        ("indep_vs_seq_sex_rich_500hz", "rich_both_cbm_independent_500hz", "rich_both_cbm_detached_500hz", "w_sex"),
     )
     for label, a_name, b_name, vkey in pair_specs:
         va = head_vectors.get(a_name, {}).get(vkey)

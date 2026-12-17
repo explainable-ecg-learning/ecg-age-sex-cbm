@@ -57,7 +57,8 @@
           </h1>
         </div>
         <div class="paradigm-pills" aria-label="Model families (click to inspect architecture)">
-          <button type="button" class="p-pill p-pill--cbm" data-arch-family="cbm_detached" title="2-stage sequential bottleneck: zero task gradient leakage (click to view architecture)">cbm_detached</button>
+          <button type="button" class="p-pill p-pill--indep" data-arch-family="cbm_independent" title="2-stage Independent CBM: Stage 2 TaskHead trained strictly on GT concepts (click to view architecture)">cbm_independent</button>
+          <button type="button" class="p-pill p-pill--cbm" data-arch-family="cbm_detached" title="2-stage Sequential CBM: Stage 2 trained on frozen predicted concepts (click to view architecture)">cbm_detached</button>
           <button type="button" class="p-pill p-pill--cbm" data-arch-family="cbm_joint" title="Jointly trained linear concept bottleneck (click to view architecture)">cbm_joint</button>
           <button type="button" class="p-pill p-pill--cem" data-arch-family="cem" title="Non-saturating continuous, presence &amp; 2π-periodic angle concept embeddings (click to view architecture)">cem</button>
           <button type="button" class="p-pill" data-arch-family="multitask" title="Shared encoder with auxiliary concept head (click to view architecture)">multitask</button>
@@ -565,7 +566,7 @@
 
             <!-- Branch 1: CBM -->
             <rect x="418" y="10" width="218" height="46" rx="4" fill="rgba(43,91,132,0.06)" stroke="#2b5b84" />
-            <text x="527" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#2b5b84">CBM (cbm_detached / cbm_joint)</text>
+            <text x="527" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#2b5b84">CBM (indep / detached / joint)</text>
             <text x="527" y="45" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#444444">ConceptHead → c_act ∈ ℝᴷ (scalar)</text>
 
             <!-- Branch 2: CEM -->
@@ -616,19 +617,69 @@
         </div>
       </section>
 
-      <!-- 02: CBM Variants (cbm_detached vs cbm_joint) -->
+      <!-- 02: CBM Variants (cbm_independent vs cbm_detached vs cbm_joint) -->
       <section class="card">
         <div class="section-header">
           <h2 class="cv-heading">
-            <span class="act-num">02</span> Concept Bottleneck Models (CBM): 2-Stage Detached vs. Joint
+            <span class="act-num">02</span> Concept Bottleneck Models (CBM): Independent vs. Sequential vs. Joint
           </h2>
         </div>
 
-        <div class="arch-grid-2">
+        <div class="arch-grid-3">
+          <article class="arch-card arch-card--indep" id="arch-card-cbm_independent">
+            <div class="arch-card-head">
+              <div>
+                <span class="arch-kicker arch-kicker--indep">Koh et al. (2020) Independent · Oracle GT-Trained Head</span>
+                <h3 class="arch-title"><code>cbm_independent</code> (2-Stage Independent CBM)</h3>
+              </div>
+              <button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_independent">
+                Try in Workspace →
+              </button>
+            </div>
+
+            <div class="arch-svg-wrap arch-svg-wrap--compact">
+              <svg viewBox="0 0 430 84" class="arch-svg" role="img" aria-label="cbm_independent disconnected GT Stage-2 diagram">
+                <rect x="4" y="18" width="84" height="44" rx="4" fill="#fafafa" stroke="#d0d0d0" />
+                <text x="46" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">Encoder z</text>
+                <text x="46" y="52" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#666666">Stage 1</text>
+
+                <line x1="88" y1="40" x2="112" y2="40" stroke="#0e8a9c" stroke-width="1.5" />
+
+                <rect x="114" y="14" width="98" height="52" rx="4" fill="rgba(14,138,156,0.06)" stroke="#0e8a9c" />
+                <text x="163" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#0e8a9c">ConceptHead</text>
+                <text x="163" y="48" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#222222">ĉ = c_act</text>
+                <text x="163" y="60" text-anchor="middle" font-size="8.5" fill="#767676">Used at test k=0</text>
+
+                <!-- Parallel disconnected GT feed during Stage 2 -->
+                <line x1="212" y1="40" x2="233" y2="40" stroke="#0e8a9c" stroke-width="1.4" stroke-dasharray="3,2" />
+                <rect x="234" y="14" width="60" height="52" rx="3" fill="rgba(14,138,156,0.09)" stroke="#0e8a9c" />
+                <text x="264" y="35" text-anchor="middle" font-size="9" font-weight="700" fill="#0e8a9c">Train: c_gt</text>
+                <text x="264" y="48" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" fill="#333333">No ĉ noise</text>
+                <text x="264" y="59" text-anchor="middle" font-size="8" fill="#0e8a9c">Oracle head</text>
+                <line x1="294" y1="40" x2="310" y2="40" stroke="#0e8a9c" stroke-width="1.5" />
+
+                <rect x="312" y="14" width="112" height="52" rx="4" fill="#fafafa" stroke="#222222" />
+                <text x="368" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">Linear TaskHead</text>
+                <text x="368" y="48" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#444444">Stage 2 on c_gt</text>
+                <text x="368" y="60" text-anchor="middle" font-size="8.5" fill="#0e8a9c">Zero leakage</text>
+              </svg>
+            </div>
+
+            <div class="arch-eq">Stage 2 trains strictly on c_gt = b["concepts_norm"]   |   Test k=0 infers on ĉ.detach()</div>
+
+            <p class="arch-copy">
+              <strong>How it works:</strong> Stage 1 optimizes <code>ConceptHead</code> identically to <code>cbm_detached</code> (sharing the exact frozen checkpoint via <code>--init-stage1-from</code>). Stage 2 completely ignores waveforms and <code>ĉ</code>, training linear <code>TaskHead</code> weights on ground-truth standardized NeuroKit2 concepts <code>c_gt → y</code>.
+            </p>
+            <ul class="arch-list">
+              <li><strong>Pure Ground-Truth Weights:</strong> Learns the true physiological weights expected under exact concepts, isolating encoder error (<code>k=0</code> vs. <code>k=K</code> intervention gain).</li>
+              <li><strong>Train/Test Distribution Shift:</strong> Because Stage 2 never sees Stage-1 estimation noise, un-intervened <code>k=0</code> test accuracy can drop when noisy concepts receive sharp <code>c_gt</code> weights, while full GT interventions (<code>k=K</code>) define the Oracle linear ceiling.</li>
+            </ul>
+          </article>
+
           <article class="arch-card arch-card--cbm" id="arch-card-cbm_detached">
             <div class="arch-card-head">
               <div>
-                <span class="arch-kicker arch-kicker--cbm">Zero Task-Gradient Leakage · Strict Bottleneck</span>
+                <span class="arch-kicker arch-kicker--cbm">Koh et al. (2020) Sequential · Zero Leakage</span>
                 <h3 class="arch-title"><code>cbm_detached</code> (2-Stage Sequential CBM)</h3>
               </div>
               <button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_detached">
@@ -658,20 +709,19 @@
 
                 <rect x="312" y="14" width="112" height="52" rx="4" fill="#fafafa" stroke="#222222" />
                 <text x="368" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">Linear TaskHead</text>
-                <text x="368" y="48" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#444444">Stage 2 (fixed c)</text>
-                <text x="368" y="60" text-anchor="middle" font-size="8.5" fill="#2b5b84">Pure causal weights</text>
+                <text x="368" y="48" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#444444">Stage 2 on ĉ</text>
+                <text x="368" y="60" text-anchor="middle" font-size="8.5" fill="#2b5b84">Noise-calibrated</text>
               </svg>
             </div>
 
             <div class="arch-eq">ŷ_age = μ + σ · (w_ageᵀ c_lin + b_age)   |   P(Male) = σ(w_sexᵀ c_lin + b_sex)</div>
 
             <p class="arch-copy">
-              <strong>How it works:</strong> Stage 1 trains the encoder + <code>ConceptHead</code> purely on NeuroKit2 ECG concepts. Stage 2 freezes them, sets <code>c_used = c_act.detach()</code>, and fits a purely linear <code>TaskHead</code> (expanding each angle <code>θ</code> into <code>(sin θ, cos θ)</code>).
+              <strong>How it works:</strong> Stage 1 trains the encoder + <code>ConceptHead</code> purely on NeuroKit2 ECG concepts. Stage 2 freezes them, sets <code>c_used = c_act.detach()</code>, and fits a purely linear <code>TaskHead</code> on predicted <code>ĉ</code> (down-weighting uncertain concepts automatically).
             </p>
             <ul class="arch-list">
-              <li><strong>Zero Leakage:</strong> Task gradients cannot alter concept encoders to smuggle unannotated waveform cues (<code>Excess Δ = 0.00</code>).</li>
-              <li><strong>Highest Concept Fidelity &amp; Faithfulness:</strong> Best concept correlation (<code>r = 0.876</code> @ <code>500 Hz</code>), strong clinical attributions matching physiology, and decisive 1–2-concept counterfactual class flips.</li>
-              <li><strong>Trade-off:</strong> Predictions rely exclusively on the annotated concept vocabulary (Age MAE <code>10.76 yr</code> / Sex AUC <code>0.777</code> on <code>rich</code>).</li>
+              <li><strong>Zero Task-Gradient Leakage:</strong> Encoder cannot smuggle unannotated waveform cues (<code>Excess Δ = 0.00</code>).</li>
+              <li><strong>Calibration to Predicted <code>ĉ</code>:</strong> Outperforms Independent at <code>k=0</code> because Stage 2 adapts to CNN concept noise, giving decisive 1–2-concept counterfactual flips.</li>
             </ul>
           </article>
 
@@ -828,6 +878,14 @@
             </thead>
             <tbody>
               <tr>
+                <td><code>cbm_independent</code></td>
+                <td>Scalar <code>c_gt</code> (Stage 2 train) / <code>c_act</code> (test)</td>
+                <td>Complete 2-stage isolation (<code>c_gt → y</code>)</td>
+                <td>Full causal linear steering; large <code>k=0 → k=K</code> GT boost</td>
+                <td>Oracle linear head on GT concepts; Stage-1 noise shifts <code>k=0</code></td>
+                <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_independent">Load Best →</button></td>
+              </tr>
+              <tr>
                 <td><code>cbm_detached</code></td>
                 <td>Scalar <code>c_act ∈ ℝᴷ</code> (circular <code>(sin θ, cos θ)</code>)</td>
                 <td>Strict 2-stage freeze (<code>.detach()</code>)</td>
@@ -895,9 +953,12 @@
           </h2>
         </div>
 
-        <div class="arch-svg-wrap" aria-label="Comparison of 2-stage sequential vs 1-stage joint bottleneck vs baseline training schedules">
-          <svg viewBox="0 0 920 198" class="arch-svg" role="img">
+        <div class="arch-svg-wrap" aria-label="Comparison of 2-stage independent vs 2-stage sequential vs 1-stage joint bottleneck vs baseline training schedules">
+          <svg viewBox="0 0 920 264" class="arch-svg" role="img">
             <defs>
+              <marker id="tr-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#0e8a9c" />
+              </marker>
               <marker id="tr-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                 <path d="M0,0 L7,3.5 L0,7 z" fill="#2b5b84" />
               </marker>
@@ -909,59 +970,89 @@
               </marker>
             </defs>
 
-            <!-- Row A: cbm_detached -->
-            <text x="10" y="28" font-size="11" font-weight="700" fill="#2b5b84">2-Stage Sequential</text>
-            <text x="10" y="43" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">cbm_detached</text>
+            <!-- Row A: cbm_independent -->
+            <text x="10" y="28" font-size="11" font-weight="700" fill="#0e8a9c">2-Stage Independent</text>
+            <text x="10" y="43" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">cbm_independent</text>
 
-            <rect x="160" y="10" width="230" height="44" rx="4" fill="rgba(43,91,132,0.06)" stroke="#2b5b84" />
-            <text x="275" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b5b84">Stage 1: Concepts Only (≤ 35 ep)</text>
-            <text x="275" y="43" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">AdamW lr=1e-3→1e-5 · L_concept</text>
+            <rect x="160" y="10" width="230" height="44" rx="4" fill="rgba(14,138,156,0.06)" stroke="#0e8a9c" />
+            <text x="275" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0e8a9c">Stage 1: Concepts Only (≤ 35 ep)</text>
+            <text x="275" y="43" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">Shared / --init-stage1-from · L_concept</text>
 
-            <line x1="390" y1="32" x2="430" y2="32" stroke="#2b5b84" stroke-width="1.5" marker-end="url(#tr-blue)" />
+            <line x1="390" y1="32" x2="430" y2="32" stroke="#0e8a9c" stroke-width="1.5" marker-end="url(#tr-teal)" />
 
-            <rect x="434" y="10" width="186" height="44" rx="4" fill="rgba(184,59,42,0.06)" stroke="#b83b2a" />
-            <text x="527" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#b83b2a">Restore Best &amp; Freeze</text>
-            <text x="527" y="43" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">requires_grad=False · .eval()</text>
+            <rect x="434" y="10" width="186" height="44" rx="4" fill="rgba(14,138,156,0.09)" stroke="#0e8a9c" />
+            <text x="527" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#0e8a9c">Freeze &amp; Feed GT c_gt</text>
+            <text x="527" y="43" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">c_gt = concepts_norm · mask</text>
 
-            <line x1="620" y1="32" x2="658" y2="32" stroke="#2b5b84" stroke-width="1.5" marker-end="url(#tr-blue)" />
+            <line x1="620" y1="32" x2="658" y2="32" stroke="#0e8a9c" stroke-width="1.5" marker-end="url(#tr-teal)" />
 
             <rect x="662" y="10" width="248" height="44" rx="4" fill="#fafafa" stroke="#222222" />
-            <text x="786" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#222222">Stage 2: Linear TaskHead (≤ 25 ep)</text>
-            <text x="786" y="43" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">AdamW lr=3e-3→1e-5 · L_task(c.detach)</text>
+            <text x="786" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#222222">Stage 2: Linear Head on c_gt (≤ 25 ep)</text>
+            <text x="786" y="43" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">Stop on val_gt_task_loss · Test on ĉ</text>
 
-            <!-- Row B: cbm_joint / cem -->
-            <text x="10" y="96" font-size="11" font-weight="700" fill="#b83b2a">1-Stage Joint Bottleneck</text>
-            <text x="10" y="111" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">cbm_joint · cem</text>
+            <!-- Row B: cbm_detached -->
+            <text x="10" y="94" font-size="11" font-weight="700" fill="#2b5b84">2-Stage Sequential</text>
+            <text x="10" y="109" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">cbm_detached</text>
 
-            <rect x="160" y="76" width="350" height="48" rx="4" fill="rgba(184,59,42,0.06)" stroke="#b83b2a" />
-            <text x="335" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b83b2a">End-to-End Bottleneck Loop (≤ 50 ep)</text>
-            <text x="335" y="110" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#222222">L = L_task + λ_c(t)·L_con · RandInt (p=0.25) · mask=0 detached</text>
+            <rect x="160" y="76" width="230" height="44" rx="4" fill="rgba(43,91,132,0.06)" stroke="#2b5b84" />
+            <text x="275" y="93" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b5b84">Stage 1: Concepts Only (≤ 35 ep)</text>
+            <text x="275" y="109" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">AdamW lr=1e-3→1e-5 · L_concept</text>
 
-            <line x1="510" y1="100" x2="548" y2="100" stroke="#b83b2a" stroke-width="1.5" marker-end="url(#tr-red)" />
+            <line x1="390" y1="98" x2="430" y2="98" stroke="#2b5b84" stroke-width="1.5" marker-end="url(#tr-blue)" />
 
-            <rect x="552" y="76" width="358" height="48" rx="4" fill="#fafafa" stroke="#222222" />
-            <text x="731" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">Cosine Schedules &amp; Early Stopping (patience = 10)</text>
-            <text x="731" y="110" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#444444">λ_c: 1.0 → 0.5  |  lr: 1e-3 → 1e-5  |  select best val_task_loss</text>
+            <rect x="434" y="76" width="186" height="44" rx="4" fill="rgba(184,59,42,0.06)" stroke="#b83b2a" />
+            <text x="527" y="93" text-anchor="middle" font-size="10" font-weight="700" fill="#b83b2a">Restore Best &amp; Freeze</text>
+            <text x="527" y="109" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">requires_grad=False · .eval()</text>
 
-            <!-- Row C: multitask / blackbox -->
-            <text x="10" y="162" font-size="11" font-weight="700" fill="#444444">1-Stage Baselines</text>
-            <text x="10" y="177" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">multitask · blackbox</text>
+            <line x1="620" y1="98" x2="658" y2="98" stroke="#2b5b84" stroke-width="1.5" marker-end="url(#tr-blue)" />
 
-            <rect x="160" y="142" width="490" height="44" rx="4" fill="#fafafa" stroke="#d0d0d0" />
-            <text x="405" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="#444444">Direct CNN Latent Optimization (≤ 50 ep · AdamW lr=1e-3→1e-5 · no RandInt)</text>
-            <text x="405" y="176" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#555555">multitask: L_task(z) + λ_c(t)·L_con  |  blackbox: L_task(z) only</text>
+            <rect x="662" y="76" width="248" height="44" rx="4" fill="#fafafa" stroke="#222222" />
+            <text x="786" y="93" text-anchor="middle" font-size="10.5" font-weight="700" fill="#222222">Stage 2: Linear Head on ĉ (≤ 25 ep)</text>
+            <text x="786" y="109" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">AdamW lr=3e-3→1e-5 · L_task(c.detach)</text>
 
-            <line x1="650" y1="164" x2="684" y2="164" stroke="#444444" stroke-width="1.4" marker-end="url(#tr-ink)" />
+            <!-- Row C: cbm_joint / cem -->
+            <text x="10" y="162" font-size="11" font-weight="700" fill="#b83b2a">1-Stage Joint Bottleneck</text>
+            <text x="10" y="177" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">cbm_joint · cem</text>
 
-            <rect x="688" y="142" width="222" height="44" rx="4" fill="#fafafa" stroke="#d0d0d0" />
-            <text x="799" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="#444444">Accuracy Reference</text>
-            <text x="799" y="176" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#555555">No causal bottleneck</text>
+            <rect x="160" y="142" width="350" height="48" rx="4" fill="rgba(184,59,42,0.06)" stroke="#b83b2a" />
+            <text x="335" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b83b2a">End-to-End Bottleneck Loop (≤ 50 ep)</text>
+            <text x="335" y="176" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#222222">L = L_task + λ_c(t)·L_con · RandInt (p=0.25) · mask=0 detached</text>
+
+            <line x1="510" y1="166" x2="548" y2="166" stroke="#b83b2a" stroke-width="1.5" marker-end="url(#tr-red)" />
+
+            <rect x="552" y="142" width="358" height="48" rx="4" fill="#fafafa" stroke="#222222" />
+            <text x="731" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">Cosine Schedules &amp; Early Stopping (patience = 10)</text>
+            <text x="731" y="176" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#444444">λ_c: 1.0 → 0.5  |  lr: 1e-3 → 1e-5  |  select best val_task_loss</text>
+
+            <!-- Row D: multitask / blackbox -->
+            <text x="10" y="228" font-size="11" font-weight="700" fill="#444444">1-Stage Baselines</text>
+            <text x="10" y="243" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">multitask · blackbox</text>
+
+            <rect x="160" y="208" width="490" height="44" rx="4" fill="#fafafa" stroke="#d0d0d0" />
+            <text x="405" y="226" text-anchor="middle" font-size="10" font-weight="700" fill="#444444">Direct CNN Latent Optimization (≤ 50 ep · AdamW lr=1e-3→1e-5 · no RandInt)</text>
+            <text x="405" y="242" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#555555">multitask: L_task(z) + λ_c(t)·L_con  |  blackbox: L_task(z) only</text>
+
+            <line x1="650" y1="230" x2="684" y2="230" stroke="#444444" stroke-width="1.4" marker-end="url(#tr-ink)" />
+
+            <rect x="688" y="208" width="222" height="44" rx="4" fill="#fafafa" stroke="#d0d0d0" />
+            <text x="799" y="226" text-anchor="middle" font-size="10" font-weight="700" fill="#444444">Accuracy Reference</text>
+            <text x="799" y="242" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#555555">No causal bottleneck</text>
           </svg>
         </div>
 
-        <div class="arch-grid-3">
+        <div class="arch-grid-4">
+          <div class="arch-mini-card" id="train-card-independent">
+            <div class="arch-mini-title">A. 2-Stage Independent (<code>cbm_independent</code>)</div>
+            <p class="arch-copy">
+              Stage 1 learns only concepts (<code>ConceptLoss</code>, optionally reused identically from <code>cbm_detached</code> via <code>--init-stage1-from</code>).
+            </p>
+            <p class="arch-copy">
+              Stage 2 ignores <code>ĉ</code> completely and trains linear <code>TaskHead</code> weights on ground-truth standardized <code>c_gt = b["concepts_norm"] * mask</code> (early-stopping on <code>val_gt_task_loss</code>), revealing the pure GT concept ceiling vs. Stage-1 noise shift.
+            </p>
+          </div>
+
           <div class="arch-mini-card" id="train-card-sequential">
-            <div class="arch-mini-title">A. 2-Stage Sequential (<code>cbm_detached</code>)</div>
+            <div class="arch-mini-title">B. 2-Stage Sequential (<code>cbm_detached</code>)</div>
             <p class="arch-copy">
               Stage 1 optimizes only <code>ConceptLoss</code> on encoder + <code>ConceptHead</code> (<code>≤ 35</code> epochs, Cosine LR <code>1e-3 → 1e-5</code>, checkpointed on lowest <code>val_concept_loss</code>).
             </p>
@@ -971,7 +1062,7 @@
           </div>
 
           <div class="arch-mini-card" id="train-card-joint">
-            <div class="arch-mini-title">B. Joint Bottleneck + RandInt (<code>cbm_joint</code>, <code>cem</code>)</div>
+            <div class="arch-mini-title">C. Joint Bottleneck + RandInt (<code>cbm_joint</code>, <code>cem</code>)</div>
             <p class="arch-copy">
               Trains encoder, concept heads/embeddings, and linear task heads jointly for <code>≤ 50</code> epochs (AdamW <code>1e-3 → 1e-5</code>) using <code>L = L_task + λ_c(t)·L_concept</code>, cosine-annealing <code>λ_c</code> from <code>1.0 → 0.5</code> so concept learning leads early and task accuracy refines late.
             </p>
@@ -981,7 +1072,7 @@
           </div>
 
           <div class="arch-mini-card" id="train-card-baseline">
-            <div class="arch-mini-title">C. Shared-Latent Baselines (<code>multitask</code>, <code>blackbox</code>)</div>
+            <div class="arch-mini-title">D. Shared-Latent Baselines (<code>multitask</code>, <code>blackbox</code>)</div>
             <p class="arch-copy">
               Uses the same <code>50</code>-epoch AdamW cosine schedule and early stopping on <code>val_task_loss</code> (patience <code>10</code>), but routes CNN latent <code>z ∈ ℝ⁵¹²</code> directly through a <code>hidden=128</code> GELU MLP <code>TaskHead</code> instead of a concept bottleneck.
             </p>

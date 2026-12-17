@@ -208,8 +208,8 @@ def _append_best_leaderboard(lines: List[str], records: List[Dict[str, Any]]) ->
          [r for r in records if r.get("task") == "both" and r.get("model_type") == "cem"],
          lambda r: (r.get("ood") or {}).get("macro_avg", {}).get("age_mae"), False,
          lambda r, v: f"OOD Age MAE `{v:.4f}` yr", lambda r: f"OOD Sex AUC `{_fmt((r.get('ood') or {}).get('macro_avg', {}).get('sex_auroc'))}`"),
-        ("Best Strictly Bottlenecked", "both", "Min Age MAE (`cbm_detached`)",
-         [r for r in records if r.get("task") == "both" and r.get("model_type") == "cbm_detached"],
+        ("Best Strictly Bottlenecked", "both", "Min Age MAE (`cbm_detached` / `cbm_independent`)",
+         [r for r in records if r.get("task") == "both" and r.get("model_type") in {"cbm_independent", "cbm_detached"}],
          lambda r: r["ptbxl_test"].get("age", {}).get("mae"), False,
          lambda r, v: f"Age MAE `{v:.4f}` yr", lambda r: f"Sex AUC `{_fmt(r['ptbxl_test'].get('sex', {}).get('auroc'))}` · `r_c={_fmt(r['ptbxl_test'].get('concepts', {}).get('continuous_r'), 3)}`"),
         ("Best OOD Generalizer (Overall)", "both", "Min OOD Macro Age MAE",
@@ -429,6 +429,7 @@ def collect_results(
     # Table 6: Native 500 Hz vs 100 Hz Paired Delta Comparison
     by_key = {(r.get("concept_set"), r.get("model_type"), r.get("task"), int(r.get("input_sr", 100))): r for r in records}
     pairs = [
+        ("rich", "cbm_independent", "both"),
         ("rich", "cbm_detached", "both"),
         ("rich", "cbm_joint", "both"),
         ("rich", "cem", "both"),
@@ -438,9 +439,10 @@ def collect_results(
         ("rich", "cem", "age"),
         ("rich", "cem", "sex"),
     ]
+    n_pairs_avail = sum(1 for cs, mt, tk in pairs if (cs, mt, tk, 100) in by_key and (cs, mt, tk, 500) in by_key)
     lines.extend([
         "",
-        "## 6. Native `500 Hz` vs. `100 Hz` Paired Delta Comparison (`8` Pairs)",
+        f"## 6. Native `500 Hz` vs. `100 Hz` Paired Delta Comparison (`{n_pairs_avail}` Pairs)",
         "",
         "| Pair (`concept_set · model · task`) | Fold-10 Age MAE (100 → 500, Δ ↓) | Fold-10 Sex AUC (100 → 500, Δ ↑) | Concept `r` (100 → 500, Δ ↑) | OOD Age MAE (100 → 500, Δ ↓) | OOD Sex AUC (100 → 500, Δ ↑) |",
         "|---|---|---|---|---|---|",
@@ -542,6 +544,56 @@ def collect_results(
             + " | ".join(scs)
             + f" | {_fmt(age.get('delta_age_mean'), 2)} ± {_fmt(age.get('delta_age_std'), 2)} |"
         )
+
+    # Table 9: CBM Training Procedures Comparison (Independent vs. Sequential vs. Joint)
+    cbm_compare_rows: List[Tuple[str, int, str]] = [
+        ("rich", 100, "both"),
+        ("rich", 500, "both"),
+        ("minimal_subset", 100, "both"),
+        ("minimal", 100, "both"),
+        ("rich", 100, "age"),
+        ("rich", 100, "sex"),
+    ]
+    lines.extend([
+        "",
+        "## 9. CBM Training Procedures Comparison: Independent vs. Sequential vs. Joint (Koh et al., 2020)",
+        "",
+        "| Setting (`cset · SR · task`) | Procedure | Run | Fold-10 `k=0` Age MAE ↓ / Sex AUC ↑ | Oracle `k=K` GT Age MAE ↓ / Sex AUC ↑ | `Δ` Intervention Gain | Concept `r_c` ↑ | Excess Leakage `Δ` (Age / Sex) | OOD Macro Age MAE ↓ / Sex AUC ↑ |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ])
+    proc_labels = {
+        "cbm_independent": "Independent (`c_gt → y`)",
+        "cbm_detached": "Sequential (`ĉ.detach() → y`)",
+        "cbm_joint": "Joint (`L_t + λL_c`, `RandInt`)",
+    }
+    for cset_k, sr_k, tk_k in cbm_compare_rows:
+        for mt_k in ("cbm_independent", "cbm_detached", "cbm_joint"):
+            r = by_key.get((cset_k, mt_k, tk_k, sr_k))
+            if not r:
+                continue
+            p = r.get("ptbxl_test", {})
+            age0 = p.get("age", {}).get("mae")
+            sex0 = p.get("sex", {}).get("auroc")
+            iv_u = (p.get("interventions") or {}).get("uncertainty") or []
+            iv_last = iv_u[-1] if iv_u else {}
+            age_gt = iv_last.get("age_mae")
+            sex_gt = iv_last.get("sex_auroc")
+            gain_parts = []
+            if age0 is not None and age_gt is not None:
+                gain_parts.append(f"{float(age_gt) - float(age0):+.2f} yr")
+            if sex0 is not None and sex_gt is not None:
+                gain_parts.append(f"{float(sex_gt) - float(sex0):+.4f}")
+            gain_str = " / ".join(gain_parts) if gain_parts else "—"
+            rc = p.get("concepts", {}).get("continuous_r")
+            exc = p.get("excess_leakage", {})
+            exc_str = f"{_fmt(exc.get('excess_age_mae_delta'), 3)} / {_fmt(exc.get('excess_sex_auroc_delta'), 4)}" if exc else "—"
+            macro = (r.get("ood") or {}).get("macro_avg", {})
+            lines.append(
+                f"| `{cset_k} · {sr_k}Hz · {tk_k}` | {proc_labels[mt_k]} | `{r['run_name']}` | "
+                f"{_fmt(age0, 3)} / {_fmt(sex0, 4)} | {_fmt(age_gt, 3)} / {_fmt(sex_gt, 4)} | "
+                f"{gain_str} | {_fmt(rc, 4)} | {exc_str} | "
+                f"{_fmt(macro.get('age_mae'), 3)} / {_fmt(macro.get('sex_auroc'), 4)} |"
+            )
 
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n")
     return summary

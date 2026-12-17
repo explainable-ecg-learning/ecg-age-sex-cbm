@@ -35,6 +35,7 @@ plt.rcParams.update({
 })
 
 MODEL_COLORS = {
+    "cbm_independent": "#17becf",
     "cbm_detached": "#1f77b4",
     "cbm_joint": "#2ca02c",
     "cem": "#d62728",
@@ -43,7 +44,8 @@ MODEL_COLORS = {
 }
 
 MODEL_LABELS = {
-    "cbm_detached": "CBM (Detached)",
+    "cbm_independent": "CBM (Independent)",
+    "cbm_detached": "CBM (Sequential)",
     "cbm_joint": "CBM (Joint)",
     "cem": "CEM (Continuous)",
     "multitask": "Multi-Task",
@@ -51,7 +53,8 @@ MODEL_LABELS = {
 }
 
 SHORT_MODEL = {
-    "cbm_detached": "Detached CBM",
+    "cbm_independent": "Indep CBM",
+    "cbm_detached": "Seq CBM",
     "cbm_joint": "Joint CBM",
     "cem": "CEM",
     "multitask": "Multi-Task",
@@ -65,12 +68,12 @@ def plot_ptbxl_benchmark(runs: List[dict], out_dir: Path) -> None:
         return
 
     csets = ["rich", "minimal_subset", "minimal"]
-    models = ["cbm_detached", "cbm_joint", "cem", "multitask", "blackbox"]
+    models = ["cbm_independent", "cbm_detached", "cbm_joint", "cem", "multitask", "blackbox"]
     lookup = {(r["concept_set"], r["model_type"]): r["ptbxl_test"] for r in both_runs}
 
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.5))
     x = np.arange(len(csets))
-    w = 0.15
+    w = 0.13
 
     for mi, mtype in enumerate(models):
         maes, aucs = [], []
@@ -78,7 +81,7 @@ def plot_ptbxl_benchmark(runs: List[dict], out_dir: Path) -> None:
             p = lookup.get((cset, mtype)) or (lookup.get(("rich", "blackbox")) if mtype == "blackbox" else None)
             maes.append(p["age"]["mae"] if p and "age" in p else np.nan)
             aucs.append(p["sex"]["auroc"] if p and "sex" in p else np.nan)
-        offs = (mi - 2) * w
+        offs = (mi - (len(models) - 1) / 2.0) * w
         axes[0].bar(x + offs, maes, width=w, label=MODEL_LABELS[mtype], color=MODEL_COLORS[mtype], alpha=0.9)
         axes[1].bar(x + offs, aucs, width=w, label=MODEL_LABELS[mtype], color=MODEL_COLORS[mtype], alpha=0.9)
 
@@ -107,7 +110,7 @@ def plot_intervention_curves(runs: List[dict], out_dir: Path) -> None:
         if r.get("task") == "both"
         and r.get("input_sr", 100) == 100
         and r.get("concept_set") == "rich"
-        and r.get("model_type") in {"cbm_detached", "cbm_joint", "cem"}
+        and r.get("model_type") in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"}
         and "interventions" in r.get("ptbxl_test", {})
     ]
     if not rich_bot:
@@ -187,17 +190,20 @@ def plot_concept_attributions(runs: List[dict], out_dir: Path) -> None:
 
 
 def plot_ood_generalization(runs: List[dict], out_dir: Path) -> None:
-    rich_both = [
-        r for r in runs
-        if r.get("task") == "both" and r.get("input_sr", 100) == 100 and r.get("concept_set") == "rich" and r.get("ood")
-    ]
+    rich_both = sorted(
+        [
+            r for r in runs
+            if r.get("task") == "both" and r.get("input_sr", 100) == 100 and r.get("concept_set") == "rich" and r.get("ood")
+        ],
+        key=lambda r: {"cbm_independent": 0, "cbm_detached": 1, "cbm_joint": 2, "cem": 3, "multitask": 4, "blackbox": 5}.get(r["model_type"], 9),
+    )
     if not rich_both:
         return
 
     cohorts = [("ptbxl_test", "PTB-XL\n(Fold 10)"), ("georgia_ecg", "Georgia\n(8.8k OOD)"), ("chapman_shaoxing", "Chapman\n(29.3k OOD)"), ("code15", "CODE-15%\n(79.8k OOD)")]
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4))
+    fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.5))
     x = np.arange(len(cohorts))
-    w = 0.15
+    w = 0.13
 
     for mi, r in enumerate(rich_both):
         mtype = r["model_type"]
@@ -267,7 +273,8 @@ def plot_sr_comparison(runs: List[dict], out_dir: Path) -> None:
     """Compare matched 100 Hz vs 500 Hz models on PTB-XL Fold 10 and Zero-Shot OOD Macro Avg."""
     by_key = {(r.get("concept_set"), r.get("model_type"), r.get("task"), int(r.get("input_sr", 100))): r for r in runs}
     specs = [
-        ("rich", "cbm_detached", "both", "Detached CBM\n(Rich · Both)"),
+        ("rich", "cbm_independent", "both", "Indep CBM\n(Rich · Both)"),
+        ("rich", "cbm_detached", "both", "Seq CBM\n(Rich · Both)"),
         ("rich", "cbm_joint", "both", "Joint CBM\n(Rich · Both)"),
         ("rich", "cem", "both", "CEM\n(Rich · Both)"),
         ("rich", "multitask", "both", "Multi-Task\n(Rich · Both)"),
@@ -450,10 +457,14 @@ def plot_pareto_interpretability_accuracy(runs: List[dict], out_dir: Path) -> No
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.2))
 
     cset_short = {"rich": "R", "minimal_subset": "MS", "minimal": "Min"}
-    fam_short = {"cbm_detached": "Det", "cbm_joint": "Jnt", "cem": "CEM", "multitask": "MT"}
+    fam_short = {"cbm_independent": "Ind", "cbm_detached": "Seq", "cbm_joint": "Jnt", "cem": "CEM", "multitask": "MT"}
 
     # Custom curated offsets per run_name to guarantee zero overlapping annotations
     offsets_age: Dict[str, Tuple[float, float]] = {
+        "minimal_both_cbm_independent": (8, -24),
+        "minimal_subset_both_cbm_independent": (8, -16),
+        "rich_both_cbm_independent": (10, 12),
+        "rich_both_cbm_independent_500hz": (12, -16),
         "minimal_both_cbm_detached": (-54, -12),
         "minimal_subset_both_cbm_detached": (-64, 8),
         "rich_both_cbm_detached": (-14, 12),
@@ -473,12 +484,16 @@ def plot_pareto_interpretability_accuracy(runs: List[dict], out_dir: Path) -> No
         "rich_both_multitask_500hz": (20, 6),
     }
     offsets_sex: Dict[str, Tuple[float, float]] = {
-        "minimal_both_cbm_detached": (-52, 8),
+        "minimal_both_cbm_independent": (8, -16),
+        "minimal_subset_both_cbm_independent": (-56, 12),
+        "rich_both_cbm_independent": (10, -18),
+        "rich_both_cbm_independent_500hz": (10, 12),
+        "minimal_both_cbm_detached": (-52, -8),
         "minimal_subset_both_cbm_detached": (-64, -12),
         "rich_both_cbm_detached": (-46, 10),
         "rich_both_cbm_detached_500hz": (-54, -14),
         "minimal_both_cbm_joint": (10, -6),
-        "minimal_subset_both_cbm_joint": (10, 8),
+        "minimal_subset_both_cbm_joint": (-28, -22),
         "rich_both_cbm_joint": (-54, 18),
         "rich_both_cbm_joint_500hz": (-28, -22),
         "minimal_both_cem": (18, -32),
@@ -562,12 +577,12 @@ def plot_pareto_interpretability_accuracy(runs: List[dict], out_dir: Path) -> No
     # Shared compact legend for colors/markers below plots
     handles = [
         plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=MODEL_COLORS[m], markersize=8, label=MODEL_LABELS[m])
-        for m in ("cbm_detached", "cbm_joint", "cem", "multitask")
+        for m in ("cbm_independent", "cbm_detached", "cbm_joint", "cem", "multitask")
     ] + [
         plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#666", markeredgecolor="#111", markeredgewidth=1.4, markersize=8, label="100 Hz (o) · Rich (dark edge)"),
         plt.Line2D([0], [0], marker="^", color="w", markerfacecolor="#666", markeredgecolor="#111", markeredgewidth=1.4, markersize=8, label="500 Hz (^) · Rich (dark edge)"),
     ]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.05), ncol=3, frameon=False, fontsize=8.5)
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.05), ncol=4, frameon=False, fontsize=8.5)
     fig.tight_layout(rect=[0, 0.05, 1, 1])
     fig.savefig(out_dir / "pareto_interpretability_vs_accuracy.png", bbox_inches="tight")
     plt.close(fig)
@@ -576,7 +591,7 @@ def plot_pareto_interpretability_accuracy(runs: List[dict], out_dir: Path) -> No
 def plot_ood_cohort_heatmap(runs: List[dict], out_dir: Path) -> None:
     """Annotated side-by-side matrix of Age MAE and Sex AUROC across all 18 `both`-task runs & 6 cohorts."""
     cset_rank = {"rich": 0, "minimal_subset": 1, "minimal": 2}
-    fam_rank = {"cbm_detached": 0, "cbm_joint": 1, "cem": 2, "multitask": 3, "blackbox": 4}
+    fam_rank = {"cbm_independent": 0, "cbm_detached": 1, "cbm_joint": 2, "cem": 3, "multitask": 4, "blackbox": 5}
     both_runs = sorted(
         [r for r in runs if r.get("task") == "both"],
         key=lambda r: (cset_rank.get(r["concept_set"], 9), fam_rank.get(r["model_type"], 9), int(r.get("input_sr", 100))),
@@ -815,10 +830,10 @@ def plot_leakage_and_uncertainty(runs: List[dict], out_dir: Path) -> None:
         if r.get("task") == "both" and "excess_leakage" in r.get("ptbxl_test", {})
     ]
     cset_rank = {"rich": 0, "minimal_subset": 1, "minimal": 2}
-    fam_rank = {"cbm_detached": 0, "cbm_joint": 1, "cem": 2}
+    fam_rank = {"cbm_independent": 0, "cbm_detached": 1, "cbm_joint": 2}
     exc_runs.sort(key=lambda r: (cset_rank.get(r["concept_set"], 9), fam_rank.get(r["model_type"], 9), int(r.get("input_sr", 100))))
     cshort = {"rich": "R", "minimal_subset": "MS", "minimal": "Min"}
-    fshort = {"cbm_detached": "Det", "cbm_joint": "Jnt", "cem": "CEM"}
+    fshort = {"cbm_independent": "Ind", "cbm_detached": "Seq", "cbm_joint": "Jnt", "cem": "CEM"}
 
     ax_a = axes[0, 0]
     ax_a2 = ax_a.twinx()
@@ -871,7 +886,7 @@ def plot_leakage_and_uncertainty(runs: List[dict], out_dir: Path) -> None:
     # Rich `both` runs (100 & 500 Hz) for Panels C & D
     rich_both = sorted(
         [r for r in runs if r.get("task") == "both" and r.get("concept_set") == "rich"],
-        key=lambda r: ({"cbm_detached": 0, "cbm_joint": 1, "cem": 2, "multitask": 3, "blackbox": 4}.get(r["model_type"], 9), int(r.get("input_sr", 100))),
+        key=lambda r: ({"cbm_independent": 0, "cbm_detached": 1, "cbm_joint": 2, "cem": 3, "multitask": 4, "blackbox": 5}.get(r["model_type"], 9), int(r.get("input_sr", 100))),
     )
     xc = np.arange(len(rich_both))
     wc = 0.36
@@ -926,7 +941,8 @@ def plot_single_vs_multitask_and_ood_concepts(runs: List[dict], out_dir: Path) -
 
     # (A) Single-Task Age vs Joint Both
     age_pairs = [
-        ("Detached\n(100 Hz)", "rich_age_cbm_detached", "rich_both_cbm_detached"),
+        ("Indep.\n(100 Hz)", "rich_age_cbm_independent", "rich_both_cbm_independent"),
+        ("Seq.\n(100 Hz)", "rich_age_cbm_detached", "rich_both_cbm_detached"),
         ("CEM\n(100 Hz)", "rich_age_cem", "rich_both_cem"),
         ("CEM\n(500 Hz)", "rich_age_cem_500hz", "rich_both_cem_500hz"),
         ("Black-Box\n(100 Hz)", "rich_age_blackbox", "rich_both_blackbox"),
@@ -953,7 +969,8 @@ def plot_single_vs_multitask_and_ood_concepts(runs: List[dict], out_dir: Path) -
 
     # (B) Single-Task Sex vs Joint Both
     sex_pairs = [
-        ("Detached\n(100 Hz)", "rich_sex_cbm_detached", "rich_both_cbm_detached"),
+        ("Indep.\n(100 Hz)", "rich_sex_cbm_independent", "rich_both_cbm_independent"),
+        ("Seq.\n(100 Hz)", "rich_sex_cbm_detached", "rich_both_cbm_detached"),
         ("CEM\n(100 Hz)", "rich_sex_cem", "rich_both_cem"),
         ("CEM\n(500 Hz)", "rich_sex_cem_500hz", "rich_both_cem_500hz"),
         ("Black-Box\n(100 Hz)", "rich_sex_blackbox", "rich_both_blackbox"),
@@ -1309,8 +1326,10 @@ def plot_model_vs_physiology_alignment(rel: Optional[dict], out_dir: Path) -> No
 
     # Panel A: Spearman alignment bar chart
     target_order = [
-        ("rich_both_cbm_detached", "Detached 100Hz"),
-        ("rich_both_cbm_detached_500hz", "Detached 500Hz"),
+        ("rich_both_cbm_independent", "Indep 100Hz"),
+        ("rich_both_cbm_independent_500hz", "Indep 500Hz"),
+        ("rich_both_cbm_detached", "Seq 100Hz"),
+        ("rich_both_cbm_detached_500hz", "Seq 500Hz"),
         ("rich_both_cbm_joint", "Joint 100Hz"),
         ("rich_both_cbm_joint_500hz", "Joint 500Hz"),
         ("rich_both_cem", "CEM 100Hz"),
@@ -1341,7 +1360,7 @@ def plot_model_vs_physiology_alignment(rel: Optional[dict], out_dir: Path) -> No
                              f"{h:.2f}", ha="center", va="bottom", fontsize=6.4, rotation=90)
         ax0.set_xticks(x)
         ax0.set_xticklabels([l for _, l in avail_runs], fontsize=8.0, rotation=20, ha="right")
-        ax0.set_ylim(-0.15, 0.92)
+        ax0.set_ylim(-0.15, 1.12)
         ax0.set_ylabel("Spearman Rank Alignment ρ ↑")
         ax0.set_title("A. Model-Learned Effects vs. Empirical & GT Physiology")
         ax0.grid(axis="y", alpha=0.22)

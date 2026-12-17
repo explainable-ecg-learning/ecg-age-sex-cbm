@@ -642,7 +642,7 @@ def evaluate_run(
             model.schema, norm, preds["c_act"], preds["c_gt_norm"], preds["c_gt_raw"], preds["c_mask"]
         )
 
-    if model.model_type in {"cbm_detached", "cbm_joint", "cem"}:
+    if model.model_type in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"}:
         curves, excess_leakage, cf_sens = _run_interventions_and_counterfactuals(
             model, loader, age_stats, dev, preds
         )

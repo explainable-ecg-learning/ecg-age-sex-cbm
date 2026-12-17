@@ -65,7 +65,7 @@ class TestExplorerAPI(unittest.TestCase):
     def test_root_and_health(self) -> None:
         r_root = self.client.get("/")
         self.assertEqual(r_root.status_code, 200)
-        for marker in ("tab-architecture", "active-arch-banner", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-sequential"):
+        for marker in ("tab-architecture", "active-arch-banner", "cbm_independent", "arch-card-cbm_independent", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-independent", "train-card-sequential"):
             self.assertIn(marker, r_root.text)
 
         for asset in ("/static/styles.css", "/static/main.js"):
@@ -556,7 +556,7 @@ class TestExplorerPrecalcMode(unittest.TestCase):
         both_run = next(
             m["run_name"]
             for m in ds["models"]
-            if m["task"] == "both" and m["model_type"] in {"cbm_detached", "cbm_joint", "cem"}
+            if m["task"] == "both" and m["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"}
         )
 
         r_inf = self.client.post("/infer", json={"dataset": "ptbxl_test", "idx": idx0, "run_name": both_run, "n_mc": 5})
@@ -657,7 +657,7 @@ with TestClient(app) as c:
     idx0 = recs[0]["idx"]
     rname = next(
         m["run_name"] for m in ds["models"]
-        if m["task"] == "both" and m["model_type"] in {"cbm_detached", "cbm_joint", "cem"}
+        if m["task"] == "both" and m["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"}
     )
     ri = c.post("/infer", json={"dataset": "ptbxl_test", "idx": idx0, "run_name": rname})
     assert ri.status_code == 200, ri.text
@@ -702,7 +702,7 @@ print("STDLIB_BUILD_OK")
             self.assertIn("STDLIB_BUILD_OK", proc.stdout)
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             self.assertIn("window.ECG_STATIC_MODE = true", html)
-            for marker in ("tab-architecture", "active-arch-banner", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-sequential"):
+            for marker in ("tab-architecture", "active-arch-banner", "cbm_independent", "arch-card-cbm_independent", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-independent", "train-card-sequential"):
                 self.assertIn(marker, html)
             self.assertTrue((out_dir / "static" / "manifest.json").is_file())
             self.assertTrue((out_dir / "static" / "benchmarks.json").is_file())

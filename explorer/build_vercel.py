@@ -617,6 +617,58 @@ def _load_json_if_exists(path: Path) -> Optional[Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _load_json_or_gz(path: Path) -> Optional[dict]:
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    gz_path = path.with_suffix(path.suffix + ".gz")
+    if gz_path.exists():
+        with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
+            return json.load(fh)
+    return None
+
+
+def _load_reused_precalc(
+    reuse_dir: Optional[Path],
+    records_out: List[Dict[str, Any]],
+) -> Tuple[Dict[str, Dict[str, Any]], Dict[Tuple[str, int], Dict[str, Any]]]:
+    """Load previously precalculated per-model metadata and per-record predictions when aligned."""
+    if reuse_dir is None:
+        return {}, {}
+    static_root = reuse_dir / "static"
+    if not (static_root / "manifest.json").exists() and not (static_root / "manifest.json.gz").exists():
+        if (reuse_dir / "manifest.json").exists() or (reuse_dir / "manifest.json.gz").exists():
+            static_root = reuse_dir
+        else:
+            return {}, {}
+
+    prev_manifest = _load_json_or_gz(static_root / "manifest.json")
+    if not isinstance(prev_manifest, dict):
+        return {}, {}
+
+    prev_idx = {
+        (str(r.get("dataset")), int(r.get("idx"))): str(r.get("record_id", ""))
+        for r in (prev_manifest.get("records_index") or prev_manifest.get("records") or [])
+    }
+    for rec in records_out:
+        key = (str(rec["dataset"]), int(rec["idx"]))
+        if prev_idx.get(key) != str(rec["record_id"]):
+            return {}, {}
+
+    prev_models = {
+        str(m["run_name"]): m
+        for m in prev_manifest.get("models", [])
+        if isinstance(m, dict) and "run_name" in m
+    }
+    prev_preds: Dict[Tuple[str, int], Dict[str, Any]] = {}
+    for rec in records_out:
+        key = (str(rec["dataset"]), int(rec["idx"]))
+        rec_obj = _load_json_or_gz(static_root / "records" / key[0] / f"{key[1]}.json")
+        if not isinstance(rec_obj, dict):
+            return {}, {}
+        prev_preds[key] = dict(rec_obj.get("predictions") or {})
+    return prev_models, prev_preds
+
+
 def build_vercel_bundle(
     cache_dir: Optional[Path] = None,
     cache_dir_500hz: Optional[Path] = None,
@@ -625,6 +677,7 @@ def build_vercel_bundle(
     n_ptbxl: int = 24,
     n_ood: int = 8,
     precalc_dir: Optional[Path] = None,
+    reuse_precalc: Optional[Path] = None,
 ) -> Path:
     t0 = time.perf_counter()
     cache_dir = cache_dir or _auto_detect_cache_dir()
@@ -652,6 +705,7 @@ def build_vercel_bundle(
             n_ptbxl=n_ptbxl,
             n_ood=n_ood,
             precalc_dir=precalc_dir,
+            reuse_precalc=reuse_precalc,
             device=device,
         )
     finally:
@@ -671,6 +725,7 @@ def _build_vercel_bundle_impl(
     n_ptbxl: int,
     n_ood: int,
     precalc_dir: Optional[Path],
+    reuse_precalc: Optional[Path],
     device: torch.device,
 ) -> Path:
     print(f"=== Building Sharded Explorer Bundle ===")
@@ -776,9 +831,30 @@ def _build_vercel_bundle_impl(
     if not records_out:
         raise RuntimeError(f"No HDF5 datasets found under {cache_dir}")
 
-    # 2. Load each model once -> batched GPU inference -> head parity check -> precalculate counterfactuals
+    # 2. Load each model once (or reuse matching precalculated entries) -> batched GPU inference -> head parity check
+    reused_models, reused_preds = _load_reused_precalc(reuse_precalc, records_out)
+    qmeta_by_name = {m["run_name"]: m for m in quick_metas}
     models_meta: List[Dict[str, Any]] = []
     for rdir in run_dirs:
+        rname = rdir.name
+        qm = qmeta_by_name.get(rname, {})
+        prev_m = reused_models.get(rname)
+        can_reuse = (
+            prev_m is not None
+            and str(prev_m.get("model_type")) == str(qm.get("model_type"))
+            and str(prev_m.get("concept_set")) == str(qm.get("concept_set"))
+            and str(prev_m.get("task")) == str(qm.get("task"))
+            and int(prev_m.get("input_sr", 100)) == int(qm.get("input_sr", 100))
+            and all(rname in reused_preds.get((rec["dataset"], rec["idx"]), {}) for rec in records_out)
+        )
+        if can_reuse:
+            assert prev_m is not None
+            models_meta.append(prev_m)
+            for rec in records_out:
+                rec["predictions"][rname] = reused_preds[(rec["dataset"], rec["idx"])][rname]
+            print(f"  [Reused precalc] {rname}")
+            continue
+
         model, cfg, norm, age_stats = load_checkpoint_model(rdir, device)
         schema = model.schema
         head_dict = _export_head(model)
@@ -948,6 +1024,7 @@ def main() -> None:
     parser.add_argument("--runs-dir", type=Path, default=None)
     parser.add_argument("--out-dir", type=Path, default=REPO_ROOT / "explorer" / "vercel")
     parser.add_argument("--precalc-dir", type=Path, default=None)
+    parser.add_argument("--reuse-precalc", type=Path, default=None, help="Reuse unchanged models & predictions from an existing precalc/vercel dir.")
     parser.add_argument("--n-ptbxl", type=int, default=24)
     parser.add_argument("--n-ood", type=int, default=8)
     args = parser.parse_args()
@@ -960,6 +1037,7 @@ def main() -> None:
         n_ptbxl=args.n_ptbxl,
         n_ood=args.n_ood,
         precalc_dir=args.precalc_dir,
+        reuse_precalc=args.reuse_precalc,
     )
 
 

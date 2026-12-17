@@ -1,8 +1,8 @@
 # Tasks: 12-Lead ECG Age & Sex Concept Bottleneck Models (ECG-AgeSex-CBM)
 
-- **Spec**: [`spec.md`](spec.md) (`v0.8`)
+- **Spec**: [`spec.md`](spec.md) (`v0.9`)
 - **Evidence**: [`evidence.md`](evidence.md)
-- **Updated**: `2026-12-16`
+- **Updated**: `2026-12-17`
 
 ## Status Summary
 
@@ -32,6 +32,7 @@
 | `T22` | Concept–task relationship analysis (Age & Sex) | `done` | `T21` |
 | `T23` | Predefined counterfactual steering (Explorer & API) | `done` | `T22` |
 | `T24` | Precalculated Explorer store, sharded Vercel & zero-PyTorch Docker | `done` | `T23` |
+| `T25` | Independent CBM (`cbm_independent`) training, 6-run suite & Explorer comparison | `done` | `T24` |
 
 ---
 
@@ -202,6 +203,13 @@
 - **Files**: `src/utils.py`, `src/concepts/counterfactuals.py`, `explorer/build_vercel.py`, `explorer/app.py`, `explorer/static/main.js`, `explorer/run.sh`, `explorer/requirements-precalc.txt`, `explorer/Dockerfile.precalc`, `explorer/docker-compose.precalc.yml`, `explorer/precalc/`, `explorer/vercel/`, `tests/test_explorer.py`, `README.md`
 - **Done when**: `explorer/build_vercel.py` runs batched GPU inference + precalculates default counterfactuals into sharded `explorer/vercel/static/` (`manifest.json`, `benchmarks.json`, `records/<ds>/<idx>.json`; `< 50 MB`) and gzipped `explorer/precalc/` (`< 10 MB`); `explorer/app.py` supports pure-NumPy `ECG_EXPLORER_MODE=precalc` (tested with `torch`/`h5py` disabled) + live LRU response caches matching live PyTorch within `< 1e-3`; `explorer/static/main.js` lazy-loads shards and uses precalculated counterfactuals; `Dockerfile.precalc` / `docker-compose.precalc.yml` / `./explorer/run.sh --precalc` validate; full `unittest` suite & doc sync pass.
 - **Run**: `.venv/bin/python explorer/build_vercel.py --cache-dir data/cache/full --cache-dir-500hz data/cache/full_500hz --runs-dir runs/full --out-dir explorer/vercel --precalc-dir explorer/precalc && .venv/bin/python -m unittest discover -s tests -v && docker compose -f explorer/docker-compose.precalc.yml config >/dev/null`
+
+## T25: Independent CBM (`cbm_independent`) training, 6-run suite & Explorer comparison
+- **Status**: `done`
+- **Depends on**: `T24`
+- **Files**: `src/models/cbm.py`, `src/train.py`, `src/evaluate.py`, `src/eval_ood.py`, `src/concept_relationships.py`, `src/visualize.py`, `experiments/run_all.sh`, `experiments/run_500hz.sh`, `experiments/collect_results.py`, `explorer/app.py`, `explorer/build_vercel.py`, `explorer/index.html`, `explorer/static/styles.css`, `explorer/static/main.js`, `explorer/precalc/`, `explorer/vercel/`, `tests/test_models.py`, `tests/test_explorer.py`, `README.md`
+- **Done when**: `cbm_independent` (Stage 2 trained on ground-truth normalized concepts `b["concepts_norm"]`, with `--init-stage1-from` checkpoint reuse from matched `cbm_detached` runs) is implemented and unit-tested; all `6` matched runs (`rich_both`, `minimal_subset_both`, `minimal_both`, `rich_age`, `rich_sex`, `rich_both_500hz`) train and evaluate on PTB-XL Fold 10 + full OOD (`117,857` records); `collect_results.py` (`33` runs, Table 10), `concept_relationships.py`, and `visualize.py` update cleanly; Explorer (`app.py`, `--reuse-precalc` builder, UI Sections `00`–`05` + Workspace banner, `explorer/precalc/` `< 15 MB`, `explorer/vercel/` `< 50 MB`) passes live/precalc/static parity; full `unittest` suite, `py_compile`, `bash -n`, Docker Compose checks, `test ! -e pyproject.toml`, and doc sync pass.
+- **Run**: `.venv/bin/python explorer/build_vercel.py --cache-dir data/cache/full --cache-dir-500hz data/cache/full_500hz --runs-dir runs/full --out-dir explorer/vercel --precalc-dir explorer/precalc --reuse-precalc explorer/precalc && (cd explorer && python3 build_vercel_from_precalc.py --precalc-dir precalc --out-dir vercel) && .venv/bin/python -m unittest discover -s tests -v`
 
 ---
 

@@ -1,15 +1,20 @@
-"""Unit tests for T5: all 5 model families, 3 concept sets, 3 tasks + age_bins, losses, and MC uncertainty."""
+"""Unit tests for core models: all 6 families, 3 concept sets, 3 tasks + age_bins, losses, MC uncertainty & cbm_independent."""
 from __future__ import annotations
 
+import copy
 import math
+import tempfile
 import typing
 import unittest
+from pathlib import Path
 
 import torch
+import yaml
 
 from src.concepts.schema import get_schema
 from src.models.cbm import MODEL_TYPES, ECGModel
 from src.models.losses import ConceptLoss, TaskLoss
+from src.train import train_from_config
 from src.utils import AgeNormalizer
 
 
@@ -46,17 +51,55 @@ class TestModelsAndLosses(unittest.TestCase):
 
     def test_cbm_detached_stops_task_gradients(self) -> None:
         schema = get_schema("rich")
-        model = ECGModel("cbm_detached", schema, task="both", age_bins=True, base_channels=16)
         x = torch.randn(4, 12, 1000)
-        out = model(x)
-        loss = out["age_mu_norm"].sum() + out["sex_logit"].sum()
-        loss.backward()
-        # Task head has gradients, but encoder & concept head must have None or 0 gradients
-        self.assertIsNotNone(model.task_head.sex_head.weight.grad)
-        for p in model.encoder.parameters():
-            self.assertTrue(p.grad is None or torch.all(p.grad == 0))
-        for p in model.concept_head.parameters():
-            self.assertTrue(p.grad is None or torch.all(p.grad == 0))
+        for mtype in ("cbm_detached", "cbm_independent"):
+            model = ECGModel(mtype, schema, task="both", age_bins=True, base_channels=16)
+            out = model(x)
+            loss = out["age_mu_norm"].sum() + out["sex_logit"].sum()
+            loss.backward()
+            # Task head has gradients, but encoder & concept head must have None or 0 gradients
+            self.assertIsNotNone(model.task_head.sex_head.weight.grad)
+            for p in model.encoder.parameters():
+                self.assertTrue(p.grad is None or torch.all(p.grad == 0))
+            for p in model.concept_head.parameters():
+                self.assertTrue(p.grad is None or torch.all(p.grad == 0))
+
+    def test_cbm_independent_training_and_stage1_reuse(self) -> None:
+        dev_cache = Path("data/cache/dev")
+        if not (dev_cache / "ptbxl_train.h5").exists():
+            self.skipTest("data/cache/dev not built")
+        base_cfg = yaml.safe_load(Path("configs/dev.yaml").read_text())
+        dev = torch.device("cpu")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cfg_det = copy.deepcopy(base_cfg)
+            cfg_det["concepts"]["concept_set"] = "minimal"
+            cfg_det["model"]["type"] = "cbm_detached"
+            cfg_det["training"]["stage1_epochs"] = 1
+            cfg_det["training"]["stage2_epochs"] = 1
+            cfg_det["training"]["num_workers"] = 0
+            cfg_det["training"]["bf16"] = False
+            s_det = train_from_config(cfg_det, root / "det", dev)
+            self.assertTrue((root / "det" / "best_model.pt").exists())
+            self.assertEqual(s_det["model_type"], "cbm_detached")
+
+            cfg_ind = copy.deepcopy(cfg_det)
+            cfg_ind["model"]["type"] = "cbm_independent"
+            s_ind = train_from_config(cfg_ind, root / "ind_reuse", dev, init_stage1_from=root / "det")
+            self.assertEqual(s_ind["model_type"], "cbm_independent")
+            self.assertIn("val_gt_task_loss", s_ind["best_val"])
+            self.assertIsNotNone(s_ind["stage1_reused_from"])
+
+            ck_det = torch.load(root / "det" / "best_model.pt", map_location="cpu", weights_only=False)
+            ck_ind = torch.load(root / "ind_reuse" / "best_model.pt", map_location="cpu", weights_only=False)
+            for k in ck_det["model_state"]:
+                if k.startswith("encoder.") or k.startswith("concept_head."):
+                    self.assertTrue(torch.equal(ck_det["model_state"][k], ck_ind["model_state"][k]), msg=k)
+
+            # Also verify Stage-1 from scratch works for cbm_independent
+            s_ind_full = train_from_config(cfg_ind, root / "ind_scratch", dev)
+            self.assertIsNone(s_ind_full["stage1_reused_from"])
+            self.assertTrue((root / "ind_scratch" / "best_model.pt").exists())
 
     def test_periodic_angular_loss_and_continuous_cem_interventions(self) -> None:
         rich = get_schema("rich")

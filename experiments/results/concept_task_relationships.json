@@ -24293,6 +24293,255 @@
           }
         }
       },
+      "rich_age_cbm_independent": {
+        "model_type": "cbm_independent",
+        "task": "age",
+        "input_sr": 100,
+        "age_cf_alignment": {
+          "spearman_vs_empirical_partial": 0.4271,
+          "cosine_vs_empirical_partial": 0.4452,
+          "spearman_vs_gt_linear": 0.9026,
+          "cosine_vs_gt_linear": 0.7297
+        },
+        "sex_cf_alignment": null,
+        "age_weight_alignment": {
+          "spearman_vs_empirical_partial": 0.4336,
+          "cosine_vs_empirical_partial": 0.4713,
+          "spearman_vs_gt_linear": 0.9079,
+          "cosine_vs_gt_linear": 0.7684
+        },
+        "sex_weight_alignment": null,
+        "per_concept": {
+          "P_present": {
+            "cf_delta_age_yr": -0.4679,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.4679,
+            "head_w_sex_logit": null
+          },
+          "Q_present": {
+            "cf_delta_age_yr": 0.9664,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.9664,
+            "head_w_sex_logit": null
+          },
+          "R_present": {
+            "cf_delta_age_yr": -2.1068,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -2.1068,
+            "head_w_sex_logit": null
+          },
+          "S_present": {
+            "cf_delta_age_yr": 0.8411,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.8411,
+            "head_w_sex_logit": null
+          },
+          "T_present": {
+            "cf_delta_age_yr": -1.0764,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -1.0764,
+            "head_w_sex_logit": null
+          },
+          "U_present": {
+            "cf_delta_age_yr": -0.5294,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.5294,
+            "head_w_sex_logit": null
+          },
+          "P_dur": {
+            "cf_delta_age_yr": -2.101,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -2.101,
+            "head_w_sex_logit": null
+          },
+          "Q_dur": {
+            "cf_delta_age_yr": -0.0458,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.0458,
+            "head_w_sex_logit": null
+          },
+          "R_dur": {
+            "cf_delta_age_yr": 2.5659,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 2.5659,
+            "head_w_sex_logit": null
+          },
+          "S_dur": {
+            "cf_delta_age_yr": -0.1938,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.1938,
+            "head_w_sex_logit": null
+          },
+          "T_dur": {
+            "cf_delta_age_yr": -0.3388,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.3388,
+            "head_w_sex_logit": null
+          },
+          "U_dur": {
+            "cf_delta_age_yr": -1.2245,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -1.2245,
+            "head_w_sex_logit": null
+          },
+          "PR_dur": {
+            "cf_delta_age_yr": 2.1232,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 2.1232,
+            "head_w_sex_logit": null
+          },
+          "QRS_dur": {
+            "cf_delta_age_yr": 0.046,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.046,
+            "head_w_sex_logit": null
+          },
+          "ST_dur": {
+            "cf_delta_age_yr": 0.6259,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.6259,
+            "head_w_sex_logit": null
+          },
+          "QT_dur": {
+            "cf_delta_age_yr": 2.4987,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 2.4987,
+            "head_w_sex_logit": null
+          },
+          "QTc_Bazett": {
+            "cf_delta_age_yr": -1.5519,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -1.5519,
+            "head_w_sex_logit": null
+          },
+          "QTc_Fridericia": {
+            "cf_delta_age_yr": 0.0399,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.0399,
+            "head_w_sex_logit": null
+          },
+          "P_amp_II": {
+            "cf_delta_age_yr": 0.3734,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.3734,
+            "head_w_sex_logit": null
+          },
+          "Q_amp_II": {
+            "cf_delta_age_yr": 0.1337,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.1337,
+            "head_w_sex_logit": null
+          },
+          "R_amp_II": {
+            "cf_delta_age_yr": -2.366,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -2.366,
+            "head_w_sex_logit": null
+          },
+          "S_amp_II": {
+            "cf_delta_age_yr": -0.5105,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.5105,
+            "head_w_sex_logit": null
+          },
+          "T_amp_II": {
+            "cf_delta_age_yr": -3.6446,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -3.6446,
+            "head_w_sex_logit": null
+          },
+          "U_amp_V2V3": {
+            "cf_delta_age_yr": 0.3146,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.3146,
+            "head_w_sex_logit": null
+          },
+          "R_amp_V5": {
+            "cf_delta_age_yr": 0.3437,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.3437,
+            "head_w_sex_logit": null
+          },
+          "S_amp_V1": {
+            "cf_delta_age_yr": 2.7443,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 2.7443,
+            "head_w_sex_logit": null
+          },
+          "Sokolow_Lyon": {
+            "cf_delta_age_yr": 2.2633,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 2.2633,
+            "head_w_sex_logit": null
+          },
+          "Cornell_voltage": {
+            "cf_delta_age_yr": 0.9303,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.9303,
+            "head_w_sex_logit": null
+          },
+          "T_amp_V2": {
+            "cf_delta_age_yr": -0.9687,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.9687,
+            "head_w_sex_logit": null
+          },
+          "T_amp_V5": {
+            "cf_delta_age_yr": 0.4735,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.4735,
+            "head_w_sex_logit": null
+          },
+          "QRS_axis_deg": {
+            "cf_delta_age_yr": -2.2403,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -6.2376,
+            "head_w_sex_logit": null
+          },
+          "T_axis_deg": {
+            "cf_delta_age_yr": 1.5053,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 4.3369,
+            "head_w_sex_logit": null
+          },
+          "QRS_T_angle_deg": {
+            "cf_delta_age_yr": 0.1496,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 0.1496,
+            "head_w_sex_logit": null
+          },
+          "ST_dev_ant": {
+            "cf_delta_age_yr": -0.6773,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.6773,
+            "head_w_sex_logit": null
+          },
+          "T_symmetry": {
+            "cf_delta_age_yr": -0.4158,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -0.4158,
+            "head_w_sex_logit": null
+          },
+          "HR_bpm": {
+            "cf_delta_age_yr": 1.4221,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 1.4221,
+            "head_w_sex_logit": null
+          },
+          "RR_std_ms": {
+            "cf_delta_age_yr": -3.7514,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": -3.7514,
+            "head_w_sex_logit": null
+          },
+          "RMSSD_ms": {
+            "cf_delta_age_yr": 3.9371,
+            "cf_delta_sex_prob": null,
+            "head_w_age_yr": 3.9371,
+            "head_w_sex_logit": null
+          }
+        }
+      },
       "rich_age_cem": {
         "model_type": "cem",
         "task": "age",
@@ -25296,6 +25545,524 @@
             "cf_delta_sex_prob": -0.0087,
             "head_w_age_yr": 2.7337,
             "head_w_sex_logit": -0.0467
+          }
+        }
+      },
+      "rich_both_cbm_independent": {
+        "model_type": "cbm_independent",
+        "task": "both",
+        "input_sr": 100,
+        "age_cf_alignment": {
+          "spearman_vs_empirical_partial": 0.4203,
+          "cosine_vs_empirical_partial": 0.4286,
+          "spearman_vs_gt_linear": 0.8998,
+          "cosine_vs_gt_linear": 0.7261
+        },
+        "sex_cf_alignment": {
+          "spearman_vs_empirical_partial": 0.5457,
+          "cosine_vs_empirical_partial": 0.6907,
+          "spearman_vs_gt_linear": 0.5185,
+          "cosine_vs_gt_linear": 0.5441
+        },
+        "age_weight_alignment": {
+          "spearman_vs_empirical_partial": 0.4247,
+          "cosine_vs_empirical_partial": 0.4582,
+          "spearman_vs_gt_linear": 0.9059,
+          "cosine_vs_gt_linear": 0.7664
+        },
+        "sex_weight_alignment": {
+          "spearman_vs_empirical_partial": 0.5855,
+          "cosine_vs_empirical_partial": 0.6445,
+          "spearman_vs_gt_linear": 0.6354,
+          "cosine_vs_gt_linear": 0.6622
+        },
+        "per_concept": {
+          "P_present": {
+            "cf_delta_age_yr": -0.5027,
+            "cf_delta_sex_prob": 0.0365,
+            "head_w_age_yr": -0.5027,
+            "head_w_sex_logit": 0.1836
+          },
+          "Q_present": {
+            "cf_delta_age_yr": 0.9787,
+            "cf_delta_sex_prob": 0.0288,
+            "head_w_age_yr": 0.9787,
+            "head_w_sex_logit": 0.1449
+          },
+          "R_present": {
+            "cf_delta_age_yr": -1.9933,
+            "cf_delta_sex_prob": 0.0123,
+            "head_w_age_yr": -1.9933,
+            "head_w_sex_logit": 0.0617
+          },
+          "S_present": {
+            "cf_delta_age_yr": 0.8527,
+            "cf_delta_sex_prob": -0.0578,
+            "head_w_age_yr": 0.8527,
+            "head_w_sex_logit": -0.2903
+          },
+          "T_present": {
+            "cf_delta_age_yr": -1.0403,
+            "cf_delta_sex_prob": 0.058,
+            "head_w_age_yr": -1.0403,
+            "head_w_sex_logit": 0.2922
+          },
+          "U_present": {
+            "cf_delta_age_yr": -0.6961,
+            "cf_delta_sex_prob": 0.0604,
+            "head_w_age_yr": -0.6961,
+            "head_w_sex_logit": 0.3025
+          },
+          "P_dur": {
+            "cf_delta_age_yr": -1.9899,
+            "cf_delta_sex_prob": 0.0329,
+            "head_w_age_yr": -1.9899,
+            "head_w_sex_logit": 0.1655
+          },
+          "Q_dur": {
+            "cf_delta_age_yr": 0.061,
+            "cf_delta_sex_prob": 0.0073,
+            "head_w_age_yr": 0.061,
+            "head_w_sex_logit": 0.0366
+          },
+          "R_dur": {
+            "cf_delta_age_yr": 2.4598,
+            "cf_delta_sex_prob": 0.0246,
+            "head_w_age_yr": 2.4598,
+            "head_w_sex_logit": 0.1239
+          },
+          "S_dur": {
+            "cf_delta_age_yr": -0.2202,
+            "cf_delta_sex_prob": 0.0228,
+            "head_w_age_yr": -0.2202,
+            "head_w_sex_logit": 0.1146
+          },
+          "T_dur": {
+            "cf_delta_age_yr": -0.2708,
+            "cf_delta_sex_prob": -0.0147,
+            "head_w_age_yr": -0.2708,
+            "head_w_sex_logit": -0.0737
+          },
+          "U_dur": {
+            "cf_delta_age_yr": -1.17,
+            "cf_delta_sex_prob": 0.0066,
+            "head_w_age_yr": -1.17,
+            "head_w_sex_logit": 0.0334
+          },
+          "PR_dur": {
+            "cf_delta_age_yr": 2.1032,
+            "cf_delta_sex_prob": 0.0247,
+            "head_w_age_yr": 2.1032,
+            "head_w_sex_logit": 0.1241
+          },
+          "QRS_dur": {
+            "cf_delta_age_yr": 0.0756,
+            "cf_delta_sex_prob": 0.02,
+            "head_w_age_yr": 0.0756,
+            "head_w_sex_logit": 0.1005
+          },
+          "ST_dur": {
+            "cf_delta_age_yr": 0.6675,
+            "cf_delta_sex_prob": -0.0299,
+            "head_w_age_yr": 0.6675,
+            "head_w_sex_logit": -0.1502
+          },
+          "QT_dur": {
+            "cf_delta_age_yr": 2.6941,
+            "cf_delta_sex_prob": 0.0239,
+            "head_w_age_yr": 2.6941,
+            "head_w_sex_logit": 0.1201
+          },
+          "QTc_Bazett": {
+            "cf_delta_age_yr": -1.5264,
+            "cf_delta_sex_prob": 0.0001,
+            "head_w_age_yr": -1.5264,
+            "head_w_sex_logit": 0.0007
+          },
+          "QTc_Fridericia": {
+            "cf_delta_age_yr": -0.0327,
+            "cf_delta_sex_prob": -0.0488,
+            "head_w_age_yr": -0.0327,
+            "head_w_sex_logit": -0.2456
+          },
+          "P_amp_II": {
+            "cf_delta_age_yr": 0.3318,
+            "cf_delta_sex_prob": -0.0258,
+            "head_w_age_yr": 0.3318,
+            "head_w_sex_logit": -0.1295
+          },
+          "Q_amp_II": {
+            "cf_delta_age_yr": 0.1403,
+            "cf_delta_sex_prob": -0.0273,
+            "head_w_age_yr": 0.1403,
+            "head_w_sex_logit": -0.1373
+          },
+          "R_amp_II": {
+            "cf_delta_age_yr": -2.4396,
+            "cf_delta_sex_prob": -0.1578,
+            "head_w_age_yr": -2.4396,
+            "head_w_sex_logit": -0.8143
+          },
+          "S_amp_II": {
+            "cf_delta_age_yr": -0.5435,
+            "cf_delta_sex_prob": 0.0377,
+            "head_w_age_yr": -0.5435,
+            "head_w_sex_logit": 0.1898
+          },
+          "T_amp_II": {
+            "cf_delta_age_yr": -3.5653,
+            "cf_delta_sex_prob": -0.0172,
+            "head_w_age_yr": -3.5653,
+            "head_w_sex_logit": -0.0865
+          },
+          "U_amp_V2V3": {
+            "cf_delta_age_yr": 0.2421,
+            "cf_delta_sex_prob": 0.0043,
+            "head_w_age_yr": 0.2421,
+            "head_w_sex_logit": 0.0216
+          },
+          "R_amp_V5": {
+            "cf_delta_age_yr": 0.2238,
+            "cf_delta_sex_prob": 0.1088,
+            "head_w_age_yr": 0.2238,
+            "head_w_sex_logit": 0.5554
+          },
+          "S_amp_V1": {
+            "cf_delta_age_yr": 2.851,
+            "cf_delta_sex_prob": 0.0676,
+            "head_w_age_yr": 2.851,
+            "head_w_sex_logit": 0.3419
+          },
+          "Sokolow_Lyon": {
+            "cf_delta_age_yr": 2.2089,
+            "cf_delta_sex_prob": 0.0364,
+            "head_w_age_yr": 2.2089,
+            "head_w_sex_logit": 0.1833
+          },
+          "Cornell_voltage": {
+            "cf_delta_age_yr": 0.8901,
+            "cf_delta_sex_prob": 0.0313,
+            "head_w_age_yr": 0.8901,
+            "head_w_sex_logit": 0.1574
+          },
+          "T_amp_V2": {
+            "cf_delta_age_yr": -0.9189,
+            "cf_delta_sex_prob": 0.1337,
+            "head_w_age_yr": -0.9189,
+            "head_w_sex_logit": 0.6879
+          },
+          "T_amp_V5": {
+            "cf_delta_age_yr": 0.5616,
+            "cf_delta_sex_prob": -0.0116,
+            "head_w_age_yr": 0.5616,
+            "head_w_sex_logit": -0.0581
+          },
+          "QRS_axis_deg": {
+            "cf_delta_age_yr": -2.266,
+            "cf_delta_sex_prob": 0.035,
+            "head_w_age_yr": -6.3205,
+            "head_w_sex_logit": -0.7116
+          },
+          "T_axis_deg": {
+            "cf_delta_age_yr": 1.4459,
+            "cf_delta_sex_prob": 0.0118,
+            "head_w_age_yr": 4.3103,
+            "head_w_sex_logit": -0.1651
+          },
+          "QRS_T_angle_deg": {
+            "cf_delta_age_yr": 0.0243,
+            "cf_delta_sex_prob": 0.0086,
+            "head_w_age_yr": 0.0243,
+            "head_w_sex_logit": 0.043
+          },
+          "ST_dev_ant": {
+            "cf_delta_age_yr": -0.6065,
+            "cf_delta_sex_prob": 0.0431,
+            "head_w_age_yr": -0.6065,
+            "head_w_sex_logit": 0.217
+          },
+          "T_symmetry": {
+            "cf_delta_age_yr": -0.4064,
+            "cf_delta_sex_prob": 0.0279,
+            "head_w_age_yr": -0.4064,
+            "head_w_sex_logit": 0.1405
+          },
+          "HR_bpm": {
+            "cf_delta_age_yr": 1.4601,
+            "cf_delta_sex_prob": 0.0021,
+            "head_w_age_yr": 1.4601,
+            "head_w_sex_logit": 0.0103
+          },
+          "RR_std_ms": {
+            "cf_delta_age_yr": -3.8649,
+            "cf_delta_sex_prob": 0.0419,
+            "head_w_age_yr": -3.8649,
+            "head_w_sex_logit": 0.2111
+          },
+          "RMSSD_ms": {
+            "cf_delta_age_yr": 4.183,
+            "cf_delta_sex_prob": -0.0349,
+            "head_w_age_yr": 4.183,
+            "head_w_sex_logit": -0.1756
+          }
+        }
+      },
+      "rich_both_cbm_independent_500hz": {
+        "model_type": "cbm_independent",
+        "task": "both",
+        "input_sr": 500,
+        "age_cf_alignment": {
+          "spearman_vs_empirical_partial": 0.4026,
+          "cosine_vs_empirical_partial": 0.4235,
+          "spearman_vs_gt_linear": 0.9411,
+          "cosine_vs_gt_linear": 0.7749
+        },
+        "sex_cf_alignment": {
+          "spearman_vs_empirical_partial": 0.6175,
+          "cosine_vs_empirical_partial": 0.7207,
+          "spearman_vs_gt_linear": 0.5093,
+          "cosine_vs_gt_linear": 0.4933
+        },
+        "age_weight_alignment": {
+          "spearman_vs_empirical_partial": 0.412,
+          "cosine_vs_empirical_partial": 0.4527,
+          "spearman_vs_gt_linear": 0.9462,
+          "cosine_vs_gt_linear": 0.806
+        },
+        "sex_weight_alignment": {
+          "spearman_vs_empirical_partial": 0.6667,
+          "cosine_vs_empirical_partial": 0.6697,
+          "spearman_vs_gt_linear": 0.6409,
+          "cosine_vs_gt_linear": 0.6191
+        },
+        "per_concept": {
+          "P_present": {
+            "cf_delta_age_yr": -2.8448,
+            "cf_delta_sex_prob": 0.0429,
+            "head_w_age_yr": -2.8448,
+            "head_w_sex_logit": 0.2133
+          },
+          "Q_present": {
+            "cf_delta_age_yr": 0.7855,
+            "cf_delta_sex_prob": 0.0062,
+            "head_w_age_yr": 0.7855,
+            "head_w_sex_logit": 0.0306
+          },
+          "R_present": {
+            "cf_delta_age_yr": -0.3543,
+            "cf_delta_sex_prob": 0.003,
+            "head_w_age_yr": -0.3543,
+            "head_w_sex_logit": 0.0148
+          },
+          "S_present": {
+            "cf_delta_age_yr": 0.7211,
+            "cf_delta_sex_prob": -0.0428,
+            "head_w_age_yr": 0.7211,
+            "head_w_sex_logit": -0.2124
+          },
+          "T_present": {
+            "cf_delta_age_yr": 0.798,
+            "cf_delta_sex_prob": 0.0285,
+            "head_w_age_yr": 0.798,
+            "head_w_sex_logit": 0.1418
+          },
+          "U_present": {
+            "cf_delta_age_yr": -0.7054,
+            "cf_delta_sex_prob": 0.0608,
+            "head_w_age_yr": -0.7054,
+            "head_w_sex_logit": 0.3013
+          },
+          "P_dur": {
+            "cf_delta_age_yr": -1.9571,
+            "cf_delta_sex_prob": 0.0341,
+            "head_w_age_yr": -1.9571,
+            "head_w_sex_logit": 0.1697
+          },
+          "Q_dur": {
+            "cf_delta_age_yr": 0.0216,
+            "cf_delta_sex_prob": 0.0076,
+            "head_w_age_yr": 0.0216,
+            "head_w_sex_logit": 0.0377
+          },
+          "R_dur": {
+            "cf_delta_age_yr": 2.5403,
+            "cf_delta_sex_prob": 0.025,
+            "head_w_age_yr": 2.5403,
+            "head_w_sex_logit": 0.1244
+          },
+          "S_dur": {
+            "cf_delta_age_yr": -0.2042,
+            "cf_delta_sex_prob": 0.0239,
+            "head_w_age_yr": -0.2042,
+            "head_w_sex_logit": 0.1189
+          },
+          "T_dur": {
+            "cf_delta_age_yr": -0.23,
+            "cf_delta_sex_prob": -0.0134,
+            "head_w_age_yr": -0.23,
+            "head_w_sex_logit": -0.0668
+          },
+          "U_dur": {
+            "cf_delta_age_yr": -1.2221,
+            "cf_delta_sex_prob": 0.0072,
+            "head_w_age_yr": -1.2221,
+            "head_w_sex_logit": 0.0355
+          },
+          "PR_dur": {
+            "cf_delta_age_yr": 2.1842,
+            "cf_delta_sex_prob": 0.0248,
+            "head_w_age_yr": 2.1842,
+            "head_w_sex_logit": 0.1233
+          },
+          "QRS_dur": {
+            "cf_delta_age_yr": 0.0328,
+            "cf_delta_sex_prob": 0.0204,
+            "head_w_age_yr": 0.0328,
+            "head_w_sex_logit": 0.1013
+          },
+          "ST_dur": {
+            "cf_delta_age_yr": 0.5893,
+            "cf_delta_sex_prob": -0.03,
+            "head_w_age_yr": 0.5893,
+            "head_w_sex_logit": -0.149
+          },
+          "QT_dur": {
+            "cf_delta_age_yr": 2.3775,
+            "cf_delta_sex_prob": -0.0004,
+            "head_w_age_yr": 2.3775,
+            "head_w_sex_logit": -0.0018
+          },
+          "QTc_Bazett": {
+            "cf_delta_age_yr": -1.6525,
+            "cf_delta_sex_prob": -0.029,
+            "head_w_age_yr": -1.6525,
+            "head_w_sex_logit": -0.1442
+          },
+          "QTc_Fridericia": {
+            "cf_delta_age_yr": 0.4764,
+            "cf_delta_sex_prob": 0.0027,
+            "head_w_age_yr": 0.4764,
+            "head_w_sex_logit": 0.0132
+          },
+          "P_amp_II": {
+            "cf_delta_age_yr": 0.2508,
+            "cf_delta_sex_prob": -0.0258,
+            "head_w_age_yr": 0.2508,
+            "head_w_sex_logit": -0.1281
+          },
+          "Q_amp_II": {
+            "cf_delta_age_yr": 0.067,
+            "cf_delta_sex_prob": -0.029,
+            "head_w_age_yr": 0.067,
+            "head_w_sex_logit": -0.1443
+          },
+          "R_amp_II": {
+            "cf_delta_age_yr": -2.4539,
+            "cf_delta_sex_prob": -0.1576,
+            "head_w_age_yr": -2.4539,
+            "head_w_sex_logit": -0.8039
+          },
+          "S_amp_II": {
+            "cf_delta_age_yr": -0.5359,
+            "cf_delta_sex_prob": 0.0387,
+            "head_w_age_yr": -0.5359,
+            "head_w_sex_logit": 0.1927
+          },
+          "T_amp_II": {
+            "cf_delta_age_yr": -3.6946,
+            "cf_delta_sex_prob": -0.0178,
+            "head_w_age_yr": -3.6946,
+            "head_w_sex_logit": -0.0886
+          },
+          "U_amp_V2V3": {
+            "cf_delta_age_yr": 0.2427,
+            "cf_delta_sex_prob": 0.0034,
+            "head_w_age_yr": 0.2427,
+            "head_w_sex_logit": 0.0168
+          },
+          "R_amp_V5": {
+            "cf_delta_age_yr": 0.8659,
+            "cf_delta_sex_prob": 0.1255,
+            "head_w_age_yr": 0.8659,
+            "head_w_sex_logit": 0.6367
+          },
+          "S_amp_V1": {
+            "cf_delta_age_yr": 2.2584,
+            "cf_delta_sex_prob": 0.0549,
+            "head_w_age_yr": 2.2584,
+            "head_w_sex_logit": 0.2741
+          },
+          "Sokolow_Lyon": {
+            "cf_delta_age_yr": 1.2375,
+            "cf_delta_sex_prob": 0.0115,
+            "head_w_age_yr": 1.2375,
+            "head_w_sex_logit": 0.0572
+          },
+          "Cornell_voltage": {
+            "cf_delta_age_yr": 0.9336,
+            "cf_delta_sex_prob": 0.0324,
+            "head_w_age_yr": 0.9336,
+            "head_w_sex_logit": 0.1611
+          },
+          "T_amp_V2": {
+            "cf_delta_age_yr": -0.9499,
+            "cf_delta_sex_prob": 0.1342,
+            "head_w_age_yr": -0.9499,
+            "head_w_sex_logit": 0.6827
+          },
+          "T_amp_V5": {
+            "cf_delta_age_yr": 0.5137,
+            "cf_delta_sex_prob": -0.0081,
+            "head_w_age_yr": 0.5137,
+            "head_w_sex_logit": -0.0402
+          },
+          "QRS_axis_deg": {
+            "cf_delta_age_yr": -2.2608,
+            "cf_delta_sex_prob": 0.0351,
+            "head_w_age_yr": -6.1906,
+            "head_w_sex_logit": -0.6899
+          },
+          "T_axis_deg": {
+            "cf_delta_age_yr": 1.5099,
+            "cf_delta_sex_prob": 0.0125,
+            "head_w_age_yr": 4.3441,
+            "head_w_sex_logit": -0.1696
+          },
+          "QRS_T_angle_deg": {
+            "cf_delta_age_yr": 0.0128,
+            "cf_delta_sex_prob": 0.0093,
+            "head_w_age_yr": 0.0128,
+            "head_w_sex_logit": 0.0461
+          },
+          "ST_dev_ant": {
+            "cf_delta_age_yr": -0.6055,
+            "cf_delta_sex_prob": 0.0445,
+            "head_w_age_yr": -0.6055,
+            "head_w_sex_logit": 0.2214
+          },
+          "T_symmetry": {
+            "cf_delta_age_yr": -0.4376,
+            "cf_delta_sex_prob": 0.0281,
+            "head_w_age_yr": -0.4376,
+            "head_w_sex_logit": 0.1399
+          },
+          "HR_bpm": {
+            "cf_delta_age_yr": 1.4372,
+            "cf_delta_sex_prob": -0.0008,
+            "head_w_age_yr": 1.4372,
+            "head_w_sex_logit": -0.0038
+          },
+          "RR_std_ms": {
+            "cf_delta_age_yr": -3.9076,
+            "cf_delta_sex_prob": 0.0288,
+            "head_w_age_yr": -3.9076,
+            "head_w_sex_logit": 0.1433
+          },
+          "RMSSD_ms": {
+            "cf_delta_age_yr": 4.2173,
+            "cf_delta_sex_prob": -0.0231,
+            "head_w_age_yr": 4.2173,
+            "head_w_sex_logit": -0.1146
           }
         }
       },
@@ -26564,6 +27331,255 @@
           }
         }
       },
+      "rich_sex_cbm_independent": {
+        "model_type": "cbm_independent",
+        "task": "sex",
+        "input_sr": 100,
+        "age_cf_alignment": null,
+        "sex_cf_alignment": {
+          "spearman_vs_empirical_partial": 0.5466,
+          "cosine_vs_empirical_partial": 0.7014,
+          "spearman_vs_gt_linear": 0.5685,
+          "cosine_vs_gt_linear": 0.5342
+        },
+        "age_weight_alignment": null,
+        "sex_weight_alignment": {
+          "spearman_vs_empirical_partial": 0.5905,
+          "cosine_vs_empirical_partial": 0.66,
+          "spearman_vs_gt_linear": 0.6822,
+          "cosine_vs_gt_linear": 0.6525
+        },
+        "per_concept": {
+          "P_present": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0481,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.2411
+          },
+          "Q_present": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0432,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.2164
+          },
+          "R_present": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0076,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.038
+          },
+          "S_present": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0333,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.1666
+          },
+          "T_present": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0314,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.157
+          },
+          "U_present": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0653,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.3262
+          },
+          "P_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0335,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1682
+          },
+          "Q_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0089,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.0447
+          },
+          "R_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.026,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1301
+          },
+          "S_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0239,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1198
+          },
+          "T_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.014,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.0698
+          },
+          "U_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0065,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.0326
+          },
+          "PR_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0254,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1274
+          },
+          "QRS_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0208,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1044
+          },
+          "ST_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0301,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.1506
+          },
+          "QT_dur": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.023,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1154
+          },
+          "QTc_Bazett": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0183,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.0914
+          },
+          "QTc_Fridericia": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.028,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.1402
+          },
+          "P_amp_II": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0259,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.1296
+          },
+          "Q_amp_II": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0269,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.1344
+          },
+          "R_amp_II": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.1578,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.8079
+          },
+          "S_amp_II": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.038,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1906
+          },
+          "T_amp_II": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0142,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.0713
+          },
+          "U_amp_V2V3": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0039,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.0193
+          },
+          "R_amp_V5": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.1176,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.6011
+          },
+          "S_amp_V1": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0604,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.3042
+          },
+          "Sokolow_Lyon": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0241,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1206
+          },
+          "Cornell_voltage": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0318,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1594
+          },
+          "T_amp_V2": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.1327,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.6821
+          },
+          "T_amp_V5": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.0093,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.0467
+          },
+          "QRS_axis_deg": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0341,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.6627
+          },
+          "T_axis_deg": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0114,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.1569
+          },
+          "QRS_T_angle_deg": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0103,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.0515
+          },
+          "ST_dev_ant": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0449,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.2256
+          },
+          "T_symmetry": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0282,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.1412
+          },
+          "HR_bpm": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.005,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.0249
+          },
+          "RR_std_ms": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": 0.0449,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": 0.2254
+          },
+          "RMSSD_ms": {
+            "cf_delta_age_yr": null,
+            "cf_delta_sex_prob": -0.038,
+            "head_w_age_yr": null,
+            "head_w_sex_logit": -0.19
+          }
+        }
+      },
       "rich_sex_cem": {
         "model_type": "cem",
         "task": "sex",
@@ -27109,6 +28125,34 @@
         "vector": "cf_sex",
         "spearman_rho": 0.5951,
         "cosine_sim": 0.9046
+      },
+      "indep_vs_seq_age_rich_100hz": {
+        "run_a": "rich_both_cbm_independent",
+        "run_b": "rich_both_cbm_detached",
+        "vector": "w_age",
+        "spearman_rho": 0.8332,
+        "cosine_sim": 0.8279
+      },
+      "indep_vs_seq_sex_rich_100hz": {
+        "run_a": "rich_both_cbm_independent",
+        "run_b": "rich_both_cbm_detached",
+        "vector": "w_sex",
+        "spearman_rho": 0.8908,
+        "cosine_sim": 0.8957
+      },
+      "indep_vs_seq_age_rich_500hz": {
+        "run_a": "rich_both_cbm_independent_500hz",
+        "run_b": "rich_both_cbm_detached_500hz",
+        "vector": "w_age",
+        "spearman_rho": 0.8433,
+        "cosine_sim": 0.8789
+      },
+      "indep_vs_seq_sex_rich_500hz": {
+        "run_a": "rich_both_cbm_independent_500hz",
+        "run_b": "rich_both_cbm_detached_500hz",
+        "vector": "w_sex",
+        "spearman_rho": 0.909,
+        "cosine_sim": 0.9043
       }
     }
   }

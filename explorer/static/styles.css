@@ -181,6 +181,7 @@ main { padding-bottom: 2.5rem; }
   color: var(--ink);
 }
 .p-pill--cbm { color: var(--blue); border-color: rgba(43, 91, 132, 0.38); background: rgba(43, 91, 132, 0.05); }
+.p-pill--indep { color: #0e8a9c; border-color: rgba(14, 138, 156, 0.38); background: rgba(14, 138, 156, 0.05); }
 .p-pill--cem { color: var(--accent); border-color: rgba(184, 59, 42, 0.38); background: rgba(184, 59, 42, 0.05); }
 .p-pill.active {
   box-shadow: 0 0 0 2px rgba(34, 34, 34, 0.18);
@@ -189,6 +190,10 @@ main { padding-bottom: 2.5rem; }
 .p-pill--cbm.active {
   border-color: var(--blue);
   box-shadow: 0 0 0 2px rgba(43, 91, 132, 0.22);
+}
+.p-pill--indep.active {
+  border-color: #0e8a9c;
+  box-shadow: 0 0 0 2px rgba(14, 138, 156, 0.22);
 }
 .p-pill--cem.active {
   border-color: var(--accent);
@@ -1323,6 +1328,18 @@ select:focus, input:focus { border-color: var(--ink); }
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
+.arch-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.72rem;
+  margin-top: 0.75rem;
+}
+@media (max-width: 1120px) {
+  .arch-grid-3, .arch-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .arch-grid-3, .arch-grid-4 { grid-template-columns: 1fr; }
+}
 .arch-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1364,6 +1381,7 @@ select:focus, input:focus { border-color: var(--ink); }
   transition: box-shadow 0.16s ease, border-color 0.16s ease;
 }
 .arch-card--cbm { border-top-color: var(--blue); }
+.arch-card--indep { border-top-color: #0e8a9c; }
 .arch-card--cem { border-top-color: var(--accent); }
 .arch-card--highlight {
   box-shadow: 0 0 0 2px rgba(184, 59, 42, 0.2);
@@ -1372,6 +1390,10 @@ select:focus, input:focus { border-color: var(--ink); }
 .arch-card--cbm.arch-card--highlight {
   box-shadow: 0 0 0 2px rgba(43, 91, 132, 0.24);
 }
+.arch-card--indep.arch-card--highlight {
+  box-shadow: 0 0 0 2px rgba(14, 138, 156, 0.26);
+}
+.arch-kicker--indep { color: #0e8a9c; }
 .arch-card-head {
   display: flex;
   align-items: flex-start;

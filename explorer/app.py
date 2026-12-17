@@ -86,7 +86,7 @@ DATASET_META: Dict[str, Tuple[str, bool]] = {
 DATASET_ORDER: Tuple[str, ...] = tuple(DATASET_META.keys())
 
 CONCEPT_SET_RANK = {"rich": 0, "minimal_subset": 1, "minimal": 2}
-MODEL_TYPE_RANK = {"cbm_detached": 0, "cem": 1, "cbm_joint": 2, "multitask": 3, "blackbox": 4}
+MODEL_TYPE_RANK = {"cbm_independent": 0, "cbm_detached": 1, "cem": 2, "cbm_joint": 3, "multitask": 4, "blackbox": 5}
 TASK_RANK = {"both": 0, "age": 1, "sex": 2}
 
 MAX_MODEL_CACHE = max(1, int(os.environ.get("ECG_MODEL_CACHE_SIZE", "8")))
@@ -474,7 +474,7 @@ def compute_best_models(
                     "task": pick["task"],
                     "metric_summary": f"{pick['concept_set']} · {pick['model_type']} ({pick.get('input_sr', 100)}Hz)",
                     "detail": "Selected from available checkpoints (no summary.json entry).",
-                    "is_interpretable": pick["model_type"] in {"cbm_detached", "cbm_joint", "cem"},
+                    "is_interpretable": pick["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"},
                 }
             )
         return fallback
@@ -553,7 +553,7 @@ def compute_best_models(
             "task": m["task"],
             "metric_summary": metric_summary,
             "detail": detail,
-            "is_interpretable": m["model_type"] in {"cbm_detached", "cbm_joint", "cem"},
+            "is_interpretable": m["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"},
         }
 
     all_runs = list(runs_by_name.values())
@@ -623,6 +623,21 @@ def compute_best_models(
                     )
                 )
 
+        cbm_ind_both = [r for r in both_runs if r.get("model_type") == "cbm_independent"]
+        if cbm_ind_both:
+            best_ind = min(cbm_ind_both, key=_both_score)
+            out.append(
+                _make_entry(
+                    "both_independent_cbm",
+                    "both",
+                    "Best Independent CBM",
+                    "2-Stage GT-Trained",
+                    best_ind,
+                    f"MAE {_fmt(_age_mae(best_ind), '.2f')} yr · AUC {_fmt(_sex_auc(best_ind), '.4f')}",
+                    f"Concept r={_fmt(_con_r(best_ind), '.3f')} · Stage 2 trained on GT concepts",
+                )
+            )
+
         cbm_det_both = [r for r in both_runs if r.get("model_type") == "cbm_detached"]
         if cbm_det_both:
             best_det = min(cbm_det_both, key=_both_score)
@@ -630,7 +645,7 @@ def compute_best_models(
                 _make_entry(
                     "both_faithful_cbm",
                     "both",
-                    "Best Faithful CBM",
+                    "Best Sequential CBM",
                     "2-Stage Frozen",
                     best_det,
                     f"MAE {_fmt(_age_mae(best_det), '.2f')} yr · AUC {_fmt(_sex_auc(best_det), '.4f')}",
@@ -809,7 +824,7 @@ def _extract_concept_weights(
     age_w: List[Optional[float]] = [None] * K
     sex_w: List[Optional[float]] = [None] * K
 
-    if model.model_type in {"cbm_detached", "cbm_joint"}:
+    if model.model_type in {"cbm_independent", "cbm_detached", "cbm_joint"}:
         c_vec = (
             c_act_override
             if c_act_override is not None

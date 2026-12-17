@@ -140,14 +140,18 @@
 | Run | Model | SR | Task | Age CF vs Emp `r` (Spearman ρ / Cos) | Age CF vs GT Ridge (ρ / Cos) | Sex CF vs Emp `r` (ρ / Cos) | Sex CF vs GT LogReg (ρ / Cos) |
 |---|---|---:|---|---|---|---|---|
 | `rich_age_cbm_detached` | `cbm_detached` | 100 Hz | `age` | 0.307 / 0.406 | 0.733 / 0.518 | — | — |
+| `rich_age_cbm_independent` | `cbm_independent` | 100 Hz | `age` | 0.427 / 0.445 | 0.903 / 0.730 | — | — |
 | `rich_age_cem` | `cem` | 100 Hz | `age` | -0.024 / -0.024 | 0.127 / 0.098 | — | — |
 | `rich_age_cem_500hz` | `cem` | 500 Hz | `age` | 0.308 / 0.083 | 0.558 / 0.275 | — | — |
 | `rich_both_cbm_detached` | `cbm_detached` | 100 Hz | `both` | 0.312 / 0.407 | 0.687 / 0.510 | 0.570 / 0.685 | 0.495 / 0.434 |
 | `rich_both_cbm_detached_500hz` | `cbm_detached` | 500 Hz | `both` | 0.352 / 0.398 | 0.754 / 0.595 | 0.535 / 0.668 | 0.420 / 0.395 |
+| `rich_both_cbm_independent` | `cbm_independent` | 100 Hz | `both` | 0.420 / 0.429 | 0.900 / 0.726 | 0.546 / 0.691 | 0.518 / 0.544 |
+| `rich_both_cbm_independent_500hz` | `cbm_independent` | 500 Hz | `both` | 0.403 / 0.423 | 0.941 / 0.775 | 0.618 / 0.721 | 0.509 / 0.493 |
 | `rich_both_cbm_joint` | `cbm_joint` | 100 Hz | `both` | 0.455 / 0.489 | 0.386 / 0.195 | 0.476 / 0.506 | 0.359 / 0.330 |
 | `rich_both_cbm_joint_500hz` | `cbm_joint` | 500 Hz | `both` | 0.316 / 0.406 | 0.327 / 0.219 | 0.480 / 0.522 | 0.139 / -0.063 |
 | `rich_both_cem` | `cem` | 100 Hz | `both` | 0.074 / 0.070 | 0.424 / 0.241 | 0.369 / 0.236 | 0.312 / 0.149 |
 | `rich_both_cem_500hz` | `cem` | 500 Hz | `both` | 0.099 / 0.112 | 0.430 / 0.350 | 0.181 / 0.239 | 0.278 / 0.144 |
 | `rich_sex_cbm_detached` | `cbm_detached` | 100 Hz | `sex` | — | — | 0.507 / 0.644 | 0.482 / 0.413 |
+| `rich_sex_cbm_independent` | `cbm_independent` | 100 Hz | `sex` | — | — | 0.547 / 0.701 | 0.569 / 0.534 |
 | `rich_sex_cem` | `cem` | 100 Hz | `sex` | — | — | 0.224 / 0.257 | 0.128 / 0.135 |
 | `rich_sex_cem_500hz` | `cem` | 500 Hz | `sex` | — | — | 0.309 / 0.304 | 0.320 / 0.244 |

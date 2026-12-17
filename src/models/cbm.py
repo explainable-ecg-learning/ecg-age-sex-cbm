@@ -1,4 +1,4 @@
-"""Five ECG Age/Sex model families: cbm_detached, cbm_joint, continuous cem, multitask, blackbox."""
+"""Six ECG Age/Sex model families: cbm_independent, cbm_detached, cbm_joint, continuous cem, multitask, blackbox."""
 from __future__ import annotations
 
 import math
@@ -11,7 +11,7 @@ from src.concepts.schema import ConceptSchema
 from src.models.encoder import TemporalEncoder1D
 from src.utils import AGE_BIN_LABELS, NUM_AGE_BINS, AgeNormalizer
 
-MODEL_TYPES: Tuple[str, ...] = ("cbm_detached", "cbm_joint", "cem", "multitask", "blackbox")
+MODEL_TYPES: Tuple[str, ...] = ("cbm_independent", "cbm_detached", "cbm_joint", "cem", "multitask", "blackbox")
 
 
 class ConceptHead(nn.Module):
@@ -226,7 +226,7 @@ class ECGModel(nn.Module):
         )
         cbm_in_dim = schema.num_concepts + len(schema.angle_indices)
 
-        if model_type in {"cbm_detached", "cbm_joint"}:
+        if model_type in {"cbm_independent", "cbm_detached", "cbm_joint"}:
             self.task_head = TaskHead(cbm_in_dim, task=task, age_bins=self.age_bins, hidden_dim=0)
         elif model_type == "cem":
             self.task_head = TaskHead(
@@ -278,9 +278,9 @@ class ECGModel(nn.Module):
             out.update(self.task_head(z))
             return out
 
-        # Bottleneck mixing for cbm_detached, cbm_joint, cem
+        # Bottleneck mixing for cbm_independent, cbm_detached, cbm_joint, cem
         c_used = c_act
-        if self.model_type == "cbm_detached":
+        if self.model_type in {"cbm_independent", "cbm_detached"}:
             c_used = c_used.detach()
         elif self.training and gt_concept_mask is not None:
             # Prevent task gradients from smuggling waveform features through unsupervised (mask == 0) slots

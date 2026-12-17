@@ -62,28 +62,33 @@ if [[ "${SKIP_CACHE}" -eq 0 ]]; then
   run_cmd "${PYTHON} -m src.data.build_cache --preset ${MODE} --sampling-rate 500 --reuse-concepts-from ${SRC_CACHE_DIR} --out-dir ${CACHE_DIR} --workers ${WORKERS} ${FORCE_FLAG}"
 fi
 
-# 2. Define focused 8-run 500 Hz suite: name|config|concept_set|model_type|task|age_bins_flag
+# 2. Define focused 9-run 500 Hz suite: name|config|concept_set|model_type|task|age_bins_flag|optional_init_stage1_from
 JOBS=(
-  "rich_both_cbm_detached_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_detached|both|--age-bins"
-  "rich_both_cbm_joint_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_joint|both|--age-bins"
-  "rich_both_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|both|--age-bins"
-  "rich_both_multitask_500hz|configs/ptbxl_rich_500hz.yaml|rich|multitask|both|--age-bins"
-  "rich_both_blackbox_500hz|configs/ptbxl_rich_500hz.yaml|rich|blackbox|both|--age-bins"
-  "minimal_subset_both_cem_500hz|configs/ptbxl_minimal_subset_500hz.yaml|minimal_subset|cem|both|--age-bins"
-  "rich_age_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|age|--age-bins"
-  "rich_sex_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|sex|--no-age-bins"
+  "rich_both_cbm_detached_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_detached|both|--age-bins|"
+  "rich_both_cbm_joint_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_joint|both|--age-bins|"
+  "rich_both_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|both|--age-bins|"
+  "rich_both_multitask_500hz|configs/ptbxl_rich_500hz.yaml|rich|multitask|both|--age-bins|"
+  "rich_both_blackbox_500hz|configs/ptbxl_rich_500hz.yaml|rich|blackbox|both|--age-bins|"
+  "minimal_subset_both_cem_500hz|configs/ptbxl_minimal_subset_500hz.yaml|minimal_subset|cem|both|--age-bins|"
+  "rich_age_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|age|--age-bins|"
+  "rich_sex_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|sex|--no-age-bins|"
+  "rich_both_cbm_independent_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_independent|both|--age-bins|rich_both_cbm_detached_500hz"
 )
 
 run_single_job() {
   local gpu="$1"
   local spec="$2"
-  IFS='|' read -r name cfg cset mtype task abflag <<< "${spec}"
+  IFS='|' read -r name cfg cset mtype task abflag init_s1 <<< "${spec}"
   local rdir="${RUNS_DIR}/${name}"
   if [[ "${DRY_RUN}" -eq 0 && "${FORCE}" -eq 0 && -f "${rdir}/best_model.pt" && -f "${rdir}/eval_ptbxl_test.json" && -f "${rdir}/eval_ood.json" ]]; then
     echo "[SKIP] ${name} already evaluated (${rdir}/eval_ood.json)"
     return 0
   fi
-  local cmd="CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.train --config ${cfg} --input-sr 500 --concept-set ${cset} --model-type ${mtype} --task ${task} ${abflag} --cache-dir ${CACHE_DIR} --run-dir ${rdir} ${EXTRA_TRAIN_ARGS} && \
+  local init_flag=""
+  if [[ -n "${init_s1}" ]]; then
+    init_flag="--init-stage1-from ${RUNS_DIR}/${init_s1}"
+  fi
+  local cmd="CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.train --config ${cfg} --input-sr 500 --concept-set ${cset} --model-type ${mtype} --task ${task} ${abflag} ${init_flag} --cache-dir ${CACHE_DIR} --run-dir ${rdir} ${EXTRA_TRAIN_ARGS} && \
 CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.evaluate --run-dir ${rdir} --cache-dir ${CACHE_DIR} --split test && \
 CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.eval_ood --run-dir ${rdir} --cache-dir ${CACHE_DIR}"
   if [[ "${DRY_RUN}" -eq 1 ]]; then

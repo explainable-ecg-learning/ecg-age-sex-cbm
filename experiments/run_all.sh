@@ -60,39 +60,48 @@ if [[ "${SKIP_CACHE}" -eq 0 ]]; then
   run_cmd "${PYTHON} -m src.data.build_cache --preset ${MODE} --out-dir ${CACHE_DIR} --workers ${WORKERS} ${FORCE_FLAG}"
 fi
 
-# 2. Define the 19 focused runs: name|config|concept_set|model_type|task|age_bins_flag
+# 2. Define the 24 focused runs: name|config|concept_set|model_type|task|age_bins_flag|optional_init_stage1_from
 JOBS=(
-  "rich_both_cbm_detached|configs/ptbxl_rich.yaml|rich|cbm_detached|both|--age-bins"
-  "rich_both_cbm_joint|configs/ptbxl_rich.yaml|rich|cbm_joint|both|--age-bins"
-  "rich_both_cem|configs/ptbxl_rich.yaml|rich|cem|both|--age-bins"
-  "rich_both_multitask|configs/ptbxl_rich.yaml|rich|multitask|both|--age-bins"
-  "rich_both_blackbox|configs/ptbxl_rich.yaml|rich|blackbox|both|--age-bins"
-  "minimal_subset_both_cbm_detached|configs/ptbxl_minimal_subset.yaml|minimal_subset|cbm_detached|both|--age-bins"
-  "minimal_subset_both_cbm_joint|configs/ptbxl_minimal_subset.yaml|minimal_subset|cbm_joint|both|--age-bins"
-  "minimal_subset_both_cem|configs/ptbxl_minimal_subset.yaml|minimal_subset|cem|both|--age-bins"
-  "minimal_subset_both_multitask|configs/ptbxl_minimal_subset.yaml|minimal_subset|multitask|both|--age-bins"
-  "minimal_both_cbm_detached|configs/ptbxl_minimal.yaml|minimal|cbm_detached|both|--age-bins"
-  "minimal_both_cbm_joint|configs/ptbxl_minimal.yaml|minimal|cbm_joint|both|--age-bins"
-  "minimal_both_cem|configs/ptbxl_minimal.yaml|minimal|cem|both|--age-bins"
-  "minimal_both_multitask|configs/ptbxl_minimal.yaml|minimal|multitask|both|--age-bins"
-  "rich_age_cbm_detached|configs/ptbxl_rich.yaml|rich|cbm_detached|age|--age-bins"
-  "rich_age_cem|configs/ptbxl_rich.yaml|rich|cem|age|--age-bins"
-  "rich_age_blackbox|configs/ptbxl_rich.yaml|rich|blackbox|age|--age-bins"
-  "rich_sex_cbm_detached|configs/ptbxl_rich.yaml|rich|cbm_detached|sex|--no-age-bins"
-  "rich_sex_cem|configs/ptbxl_rich.yaml|rich|cem|sex|--no-age-bins"
-  "rich_sex_blackbox|configs/ptbxl_rich.yaml|rich|blackbox|sex|--no-age-bins"
+  "rich_both_cbm_detached|configs/ptbxl_rich.yaml|rich|cbm_detached|both|--age-bins|"
+  "rich_both_cbm_joint|configs/ptbxl_rich.yaml|rich|cbm_joint|both|--age-bins|"
+  "rich_both_cem|configs/ptbxl_rich.yaml|rich|cem|both|--age-bins|"
+  "rich_both_multitask|configs/ptbxl_rich.yaml|rich|multitask|both|--age-bins|"
+  "rich_both_blackbox|configs/ptbxl_rich.yaml|rich|blackbox|both|--age-bins|"
+  "minimal_subset_both_cbm_detached|configs/ptbxl_minimal_subset.yaml|minimal_subset|cbm_detached|both|--age-bins|"
+  "minimal_subset_both_cbm_joint|configs/ptbxl_minimal_subset.yaml|minimal_subset|cbm_joint|both|--age-bins|"
+  "minimal_subset_both_cem|configs/ptbxl_minimal_subset.yaml|minimal_subset|cem|both|--age-bins|"
+  "minimal_subset_both_multitask|configs/ptbxl_minimal_subset.yaml|minimal_subset|multitask|both|--age-bins|"
+  "minimal_both_cbm_detached|configs/ptbxl_minimal.yaml|minimal|cbm_detached|both|--age-bins|"
+  "minimal_both_cbm_joint|configs/ptbxl_minimal.yaml|minimal|cbm_joint|both|--age-bins|"
+  "minimal_both_cem|configs/ptbxl_minimal.yaml|minimal|cem|both|--age-bins|"
+  "minimal_both_multitask|configs/ptbxl_minimal.yaml|minimal|multitask|both|--age-bins|"
+  "rich_age_cbm_detached|configs/ptbxl_rich.yaml|rich|cbm_detached|age|--age-bins|"
+  "rich_age_cem|configs/ptbxl_rich.yaml|rich|cem|age|--age-bins|"
+  "rich_age_blackbox|configs/ptbxl_rich.yaml|rich|blackbox|age|--age-bins|"
+  "rich_sex_cbm_detached|configs/ptbxl_rich.yaml|rich|cbm_detached|sex|--no-age-bins|"
+  "rich_sex_cem|configs/ptbxl_rich.yaml|rich|cem|sex|--no-age-bins|"
+  "rich_sex_blackbox|configs/ptbxl_rich.yaml|rich|blackbox|sex|--no-age-bins|"
+  "rich_both_cbm_independent|configs/ptbxl_rich.yaml|rich|cbm_independent|both|--age-bins|rich_both_cbm_detached"
+  "minimal_subset_both_cbm_independent|configs/ptbxl_minimal_subset.yaml|minimal_subset|cbm_independent|both|--age-bins|minimal_subset_both_cbm_detached"
+  "minimal_both_cbm_independent|configs/ptbxl_minimal.yaml|minimal|cbm_independent|both|--age-bins|minimal_both_cbm_detached"
+  "rich_age_cbm_independent|configs/ptbxl_rich.yaml|rich|cbm_independent|age|--age-bins|rich_age_cbm_detached"
+  "rich_sex_cbm_independent|configs/ptbxl_rich.yaml|rich|cbm_independent|sex|--no-age-bins|rich_sex_cbm_detached"
 )
 
 run_single_job() {
   local gpu="$1"
   local spec="$2"
-  IFS='|' read -r name cfg cset mtype task abflag <<< "${spec}"
+  IFS='|' read -r name cfg cset mtype task abflag init_s1 <<< "${spec}"
   local rdir="${RUNS_DIR}/${name}"
   if [[ "${DRY_RUN}" -eq 0 && "${FORCE}" -eq 0 && -f "${rdir}/best_model.pt" && -f "${rdir}/eval_ptbxl_test.json" && -f "${rdir}/eval_ood.json" ]]; then
     echo "[SKIP] ${name} already evaluated (${rdir}/eval_ood.json)"
     return 0
   fi
-  local cmd="CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.train --config ${cfg} --concept-set ${cset} --model-type ${mtype} --task ${task} ${abflag} --cache-dir ${CACHE_DIR} --run-dir ${rdir} ${EXTRA_TRAIN_ARGS} && \
+  local init_flag=""
+  if [[ -n "${init_s1}" ]]; then
+    init_flag="--init-stage1-from ${RUNS_DIR}/${init_s1}"
+  fi
+  local cmd="CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.train --config ${cfg} --concept-set ${cset} --model-type ${mtype} --task ${task} ${abflag} ${init_flag} --cache-dir ${CACHE_DIR} --run-dir ${rdir} ${EXTRA_TRAIN_ARGS} && \
 CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.evaluate --run-dir ${rdir} --cache-dir ${CACHE_DIR} --split test && \
 CUDA_VISIBLE_DEVICES=${gpu} ${PYTHON} -m src.eval_ood --run-dir ${rdir} --cache-dir ${CACHE_DIR}"
   if [[ "${DRY_RUN}" -eq 1 ]]; then

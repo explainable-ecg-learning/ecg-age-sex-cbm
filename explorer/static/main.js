@@ -1364,6 +1364,7 @@ function populateModelSelect() {
     (preferredBest && state.models.find(m => m.run_name === preferredBest.run_name)) ||
     state.models.find(m => m.concept_set === "rich" && m.task === "both" && m.model_type === "cem") ||
     state.models.find(m => m.concept_set === "rich" && m.task === "both" && m.model_type === "cbm_detached") ||
+    state.models.find(m => m.concept_set === "rich" && m.task === "both" && m.model_type === "cbm_independent") ||
     state.models.find(m => m.task === "both") ||
     state.models[0];
 
@@ -1376,7 +1377,7 @@ function populateModelSelect() {
 
 function _modelToneClass(modelType, prefix) {
   if (modelType === "cem") return `${prefix}--cem`;
-  if (modelType === "cbm_detached" || modelType === "cbm_joint") return `${prefix}--cbm`;
+  if (modelType === "cbm_independent" || modelType === "cbm_detached" || modelType === "cbm_joint") return `${prefix}--cbm`;
   return `${prefix}--bb`;
 }
 
@@ -1447,13 +1448,21 @@ function renderBestModelsBar() {
 }
 
 const ARCH_FAMILY_META = {
+  cbm_independent: {
+    label: "2-Stage Independent CBM",
+    tone: "cbm",
+    trainGroup: "independent",
+    trainBadge: "2-Stage Independent: 35 ep Concept → Freeze → 25 ep Linear on GT c_gt",
+    flow: (k, sr) => `${sr} Hz mV → ResNet-1D → ConceptHead (${k}) || Frozen ← Stage 2 TaskHead trained strictly on GT c_gt`,
+    summary: "Koh et al. (2020) Independent CBM: Stage 1 learns ConceptHead only; Stage 2 trains linear TaskHead directly on ground-truth standardized concepts (c_gt → y) without seeing predicted concept noise.",
+  },
   cbm_detached: {
-    label: "2-Stage Detached CBM",
+    label: "2-Stage Sequential CBM",
     tone: "cbm",
     trainGroup: "sequential",
-    trainBadge: "2-Stage: 35 ep Concept → Freeze → 25 ep Linear",
+    trainBadge: "2-Stage Sequential: 35 ep Concept → Freeze → 25 ep Linear on ĉ.detach()",
     flow: (k, sr) => `${sr} Hz mV → ResNet-1D (512d) → ConceptHead (${k}) → .detach() → Linear TaskHead`,
-    summary: "Strict bottleneck: Stage 1 trains concepts only (val_concept_loss), Stage 2 freezes the encoder in .eval() and fits linear task weights on detached c_act (zero leakage, decisive 1–2-concept counterfactuals).",
+    summary: "Koh et al. (2020) Sequential CBM: Stage 1 trains concepts only (val_concept_loss), Stage 2 freezes the encoder in .eval() and fits linear task weights on detached predicted concepts ĉ (zero leakage, decisive 1–2-concept counterfactuals).",
   },
   cbm_joint: {
     label: "Joint End-to-End CBM",
@@ -1490,12 +1499,12 @@ const ARCH_FAMILY_META = {
 };
 
 function highlightArchCard(family, doScroll = false) {
-  ["cbm_detached", "cbm_joint", "cem", "multitask", "blackbox"].forEach(f => {
+  ["cbm_independent", "cbm_detached", "cbm_joint", "cem", "multitask", "blackbox"].forEach(f => {
     const el = document.getElementById(`arch-card-${f}`);
     if (el) el.classList.toggle("arch-card--highlight", f === family);
   });
   const tgroup = ARCH_FAMILY_META[family]?.trainGroup || "";
-  ["sequential", "joint", "baseline"].forEach(tg => {
+  ["independent", "sequential", "joint", "baseline"].forEach(tg => {
     const tel = document.getElementById(`train-card-${tg}`);
     if (tel) tel.classList.toggle("arch-mini-card--highlight", tg === tgroup);
   });
@@ -2307,7 +2316,7 @@ function renderCounterfactualBar() {
     return;
   }
 
-  const isIntervenable = base.model_type === "cbm_detached" || base.model_type === "cbm_joint" || base.model_type === "cem";
+  const isIntervenable = base.model_type === "cbm_independent" || base.model_type === "cbm_detached" || base.model_type === "cbm_joint" || base.model_type === "cem";
   const hasAge = base.task === "age" || base.task === "both";
   const hasSex = base.task === "sex" || base.task === "both";
   if (keepWrap) keepWrap.style.display = (hasAge && hasSex) ? "" : "none";
@@ -2385,7 +2394,7 @@ function renderConceptsPanel() {
   const cur = state.currentInfer;
   if (!cur || !container) return;
 
-  const isIntervenable = cur.model_type === "cbm_detached" || cur.model_type === "cbm_joint" || cur.model_type === "cem";
+  const isIntervenable = cur.model_type === "cbm_independent" || cur.model_type === "cbm_detached" || cur.model_type === "cbm_joint" || cur.model_type === "cem";
   const nOverrides = Object.keys(state.overrides).length;
   if (resetBtn) resetBtn.disabled = nOverrides === 0 && !state.useGtAll;
   if (applyGtBtn) applyGtBtn.disabled = !isIntervenable || !cur.concepts?.length;
@@ -2393,7 +2402,7 @@ function renderConceptsPanel() {
   if (noteEl) {
     if (!cur.concepts?.length) {
       noteEl.className = "intervention-note warn-note";
-      noteEl.innerHTML = `<strong>${escapeHtml(cur.model_type)}</strong> does not expose a concept bottleneck. Switch to <code>cbm_detached</code>, <code>cbm_joint</code>, or <code>cem</code> to inspect concepts and intervene.`;
+      noteEl.innerHTML = `<strong>${escapeHtml(cur.model_type)}</strong> does not expose a concept bottleneck. Switch to <code>cbm_independent</code>, <code>cbm_detached</code>, <code>cbm_joint</code>, or <code>cem</code> to inspect concepts and intervene.`;
     } else if (!isIntervenable) {
       noteEl.className = "intervention-note warn-note";
       noteEl.innerHTML = `<strong>${escapeHtml(cur.model_type)}</strong> predicts concepts as an auxiliary task only (task head reads raw latent <code>z</code>, not concepts), so sliders are read-only.`;
@@ -2996,10 +3005,10 @@ function renderBenchInterventionChart(selectedRun, allRuns) {
   g.append("text").attr("x", iW / 2).attr("y", iH + 29).attr("text-anchor", "middle")
     .attr("fill", "#767676").attr("font-size", 10).text("Fraction of Concepts Intervened (GT)");
 
-  const colors = { cbm_detached: "#2b5b84", cbm_joint: "#2d7a56", cem: "#b83b2a" };
+  const colors = { cbm_independent: "#0e8a9c", cbm_detached: "#2b5b84", cbm_joint: "#2d7a56", cem: "#b83b2a" };
   let ly = 8;
   validRuns.forEach((r, idx) => {
-    const col = colors[r.model_type] || ["#b83b2a", "#2b5b84", "#2d7a56"][idx % 3];
+    const col = colors[r.model_type] || ["#0e8a9c", "#2b5b84", "#2d7a56", "#b83b2a"][idx % 4];
     const uncPts = r.ptbxl_test.interventions.uncertainty;
     const rndPts = r.ptbxl_test.interventions.random || [];
 
