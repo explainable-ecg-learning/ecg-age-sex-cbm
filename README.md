@@ -195,9 +195,10 @@ Audited on `500` PTB-XL records (`500 Hz` NeuroKit2 vs. `100 Hz` Zenodo 7610236 
 
 ## Quickstart & Interactive Explorer
 
-The FastAPI + vendored D3 v7 Explorer (`explorer/`) brings together every stage of the study across two views:
-- **Workspace**: Switch PTB-XL Fold-10 and all three OOD cohorts (`Georgia`, `Chapman`, `CODE-15%`), pick `100 Hz` or `500 Hz` runs (or one-click **Best Models by Task** quick-picks across `Both`, `Age`, and `Sex`), inspect calibrated physical-mV ECGs (`Single Lead` or `12-Lead 4×3`), trigger one-click **Auto Counterfactuals** (`Flip Sex`, `Younger −15 yr`, `Older +15 yr`, `Decade → <40`, `Decade → 75+`, `Flip Sex + Shift Age` with `Max Edits` and `Keep Other Task` controls), and run live **Causal Concept Interventions** with `Preserve Coupling`, circular angle sliders, and `Apply GT Concepts`.
+The FastAPI + vendored D3 v7 Explorer (`explorer/`) brings together every stage of the study across three views:
+- **Workspace**: Switch PTB-XL Fold-10 and all three OOD cohorts (`Georgia`, `Chapman`, `CODE-15%`), pick `100 Hz` or `500 Hz` runs (or one-click **Best Models by Task** quick-picks across `Both`, `Age`, and `Sex`), inspect the active family's inline data-flow and training-schedule banner (`Architecture & Training →`), view calibrated physical-mV ECGs (`Single Lead` or `12-Lead 4×3`), trigger one-click **Auto Counterfactuals** (`Flip Sex`, `Younger −15 yr`, `Older +15 yr`, `Decade → <40`, `Decade → 75+`, `Flip Sex + Shift Age` with `Max Edits` and `Keep Other Task` controls), and run live **Causal Concept Interventions** with `Preserve Coupling`, circular angle sliders, and `Apply GT Concepts`.
 - **Benchmarks & Attributions (`00`–`05`)**: Filterable `27`-run Fold-10 and OOD tables, Best-Models overview cards, interactive intervention curves, superclass `Δ_age` gaps, Zenodo 7610236 audit (`04`), and interactive **Concept–Task Relationships (`05`)** (Age-vs-Sex quadrant scatter, 7-group Predictive Power + LOGO drops, Sex×Age decade trajectories with IQR ribbons, Cross-Cohort Profile Alignment, Model Alignment, and Collinearity).
+- **Architecture & Training (`CBM & CEM`)**: Interactive visual flow diagrams, equations, gradient-isolation notes, side-by-side comparison across `cbm_detached`, `cbm_joint`, continuous `cem` (`(c⁺, c⁻)` + `c·w_cont`), `multitask`, and `blackbox` with one-click `Load Best →` actions, plus full training-schedule diagrams (`2-Stage Sequential` vs. `1-Stage Joint + RandInt` vs. `Baselines`), `ConceptLoss` / `TaskLoss` breakdowns, and augmentation/split specs.
 - **Zero-Cold-Start Sharded Static Vercel & Zero-PyTorch Precalc Mode**: Exports `48` curated ECGs (`100 Hz` display waveforms + precomputed `100/500 Hz` predictions + JS CBM/CEM linear heads + precalculated default counterfactuals) into lazy-loaded shards (`explorer/vercel/static/`: `manifest.json` `467.5 KB`, first record `248.4 KB`, `12.86 MB < 50 MB` total) with `?api=https://...` live-backend passthrough, plus a gzipped `3.29 MB` precalculated store (`explorer/precalc/`) for ultra-fast zero-PyTorch/zero-HDF5 Docker & FastAPI deployment (`ECG_EXPLORER_MODE=precalc`, `./explorer/run.sh --precalc`, `docker-compose.precalc.yml`).
 
 ```bash
@@ -244,7 +245,7 @@ experiments/
   results/                       # Observed 27-run summary.{json,md} (9 tables) & concept_task_relationships.{json,md} (7 tables)
 explorer/
   app.py                         # FastAPI backend (live PyTorch + zero-PyTorch ECG_EXPLORER_MODE=precalc w/ LRU caches)
-  index.html                     # Editorial D3 v7 UI (Workspace, Benchmarks, Concept–Task Relationships & Zenodo Audit)
+  index.html                     # Editorial D3 v7 UI (Workspace, Benchmarks & Relationships, and CBM/CEM Architecture Guide)
   static/                        # Vendored d3.v7.min.js, styles.css, main.js (sharded lazy loader + static CBM/CEM JS)
   precalc/                       # Gzipped sharded precalculated snapshot (3.29 MB) for fast zero-PyTorch deployment
   run.sh                         # Local Uvicorn launcher ([--precalc] [PORT] [HOST])

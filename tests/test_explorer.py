@@ -65,6 +65,8 @@ class TestExplorerAPI(unittest.TestCase):
     def test_root_and_health(self) -> None:
         r_root = self.client.get("/")
         self.assertEqual(r_root.status_code, 200)
+        for marker in ("tab-architecture", "active-arch-banner", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-sequential"):
+            self.assertIn(marker, r_root.text)
 
         for asset in ("/static/styles.css", "/static/main.js"):
             r_static = self.client.get(asset)
@@ -700,6 +702,8 @@ print("STDLIB_BUILD_OK")
             self.assertIn("STDLIB_BUILD_OK", proc.stdout)
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             self.assertIn("window.ECG_STATIC_MODE = true", html)
+            for marker in ("tab-architecture", "active-arch-banner", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-sequential"):
+                self.assertIn(marker, html)
             self.assertTrue((out_dir / "static" / "manifest.json").is_file())
             self.assertTrue((out_dir / "static" / "benchmarks.json").is_file())
             self.assertTrue(any((out_dir / "static" / "records").rglob("*.json")))

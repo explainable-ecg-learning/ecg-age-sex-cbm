@@ -1257,6 +1257,7 @@ async function init() {
     populateDatasetSelect();
     populateModelSelect();
     renderBestModelsBar();
+    syncArchitectureActionButtons();
 
     await loadRecordsPage();
     if (state.recordsPage.length > 0) {
@@ -1271,25 +1272,34 @@ async function init() {
   }
 }
 
+function switchTab(target, focusFamily = null) {
+  state.activeTab = target;
+  document.querySelectorAll(".nav-tab").forEach(b => {
+    const active = b.dataset.tab === target;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
+  });
+  const ws = document.getElementById("tab-workspace");
+  const bm = document.getElementById("tab-benchmarks");
+  const ar = document.getElementById("tab-architecture");
+  if (ws) ws.style.display = target === "workspace" ? "" : "none";
+  if (bm) bm.style.display = target === "benchmarks" ? "" : "none";
+  if (ar) ar.style.display = target === "architecture" ? "" : "none";
+
+  if (target === "benchmarks" && state.benchmarks) {
+    renderBenchmarksTab();
+  } else if (target === "workspace" && state.currentRecord) {
+    renderEcgViewer();
+    renderPredictionCard();
+  } else if (target === "architecture") {
+    const fam = focusFamily || (state.models.find(m => m.run_name === state.runName)?.model_type) || "cem";
+    highlightArchCard(fam, Boolean(focusFamily));
+  }
+}
+
 function setupTabs() {
   document.querySelectorAll(".nav-tab").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      state.activeTab = target;
-      document.querySelectorAll(".nav-tab").forEach(b => {
-        const active = b.dataset.tab === target;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      document.getElementById("tab-workspace").style.display = target === "workspace" ? "" : "none";
-      document.getElementById("tab-benchmarks").style.display = target === "benchmarks" ? "" : "none";
-      if (target === "benchmarks" && state.benchmarks) {
-        renderBenchmarksTab();
-      } else if (target === "workspace" && state.currentRecord) {
-        renderEcgViewer();
-        renderPredictionCard();
-      }
-    });
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 }
 
@@ -1436,11 +1446,131 @@ function renderBestModelsBar() {
   });
 }
 
+const ARCH_FAMILY_META = {
+  cbm_detached: {
+    label: "2-Stage Detached CBM",
+    tone: "cbm",
+    trainGroup: "sequential",
+    trainBadge: "2-Stage: 35 ep Concept → Freeze → 25 ep Linear",
+    flow: (k, sr) => `${sr} Hz mV → ResNet-1D (512d) → ConceptHead (${k}) → .detach() → Linear TaskHead`,
+    summary: "Strict bottleneck: Stage 1 trains concepts only (val_concept_loss), Stage 2 freezes the encoder in .eval() and fits linear task weights on detached c_act (zero leakage, decisive 1–2-concept counterfactuals).",
+  },
+  cbm_joint: {
+    label: "Joint End-to-End CBM",
+    tone: "cbm",
+    trainGroup: "joint",
+    trainBadge: "1-Stage Joint: 50 ep · λ_c 1.0→0.5 · RandInt 0.25",
+    flow: (k, sr) => `${sr} Hz mV → ResNet-1D (512d) → ConceptHead (${k}, RandInt p=0.25) → Linear TaskHead`,
+    summary: "End-to-end linear bottleneck: jointly minimizes L_task + λ_c(t)·L_concept with RandInt (p=0.25) and unobserved-slot .detach(); higher accuracy than cbm_detached but task gradients can leak cues through residuals.",
+  },
+  cem: {
+    label: "Continuous CEM (Pareto Best)",
+    tone: "cem",
+    trainGroup: "joint",
+    trainBadge: "1-Stage Joint: 50 ep · λ_c 1.0→0.5 · RandInt 0.25",
+    flow: (k, sr) => `${sr} Hz mV → ResNet-1D → c_act (${k}) + (c⁺, c⁻) ∈ ℝ^(${k}×16) + c·w_cont → Linear TaskHead`,
+    summary: "Trained end-to-end with RandInt (p=0.25) and cosine λ_c (1.0→0.5); interpolates contextual embeddings (c⁺, c⁻) plus non-saturating linear slopes c·w_cont, matching black-box accuracy at near-zero Excess Leakage.",
+  },
+  multitask: {
+    label: "Multitask CNN + Aux Concepts",
+    tone: "bb",
+    trainGroup: "baseline",
+    trainBadge: "1-Stage Baseline: 50 ep · L_task + λ_c·L_con",
+    flow: (k, sr) => `${sr} Hz mV → ResNet-1D (512d) → [TaskHead (z) | Aux ConceptHead (${k})]`,
+    summary: "Co-trains an auxiliary ConceptHead under λ_c (1.0→0.5) on the shared 512-d latent, while an MLP TaskHead reads z directly — strong accuracy/OOD baseline, not causally intervenable.",
+  },
+  blackbox: {
+    label: "Unconstrained Black-Box CNN",
+    tone: "bb",
+    trainGroup: "baseline",
+    trainBadge: "1-Stage Baseline: 50 ep · L_task Only",
+    flow: (_k, sr) => `${sr} Hz mV → ResNet-1D (512d) → MLP TaskHead`,
+    summary: "Supervised ResNet-1D baseline optimizing TaskLoss only (SmoothL1+NLL Age, BCE Sex, CE Decade Bins) with no concept supervision or bottleneck.",
+  },
+};
+
+function highlightArchCard(family, doScroll = false) {
+  ["cbm_detached", "cbm_joint", "cem", "multitask", "blackbox"].forEach(f => {
+    const el = document.getElementById(`arch-card-${f}`);
+    if (el) el.classList.toggle("arch-card--highlight", f === family);
+  });
+  const tgroup = ARCH_FAMILY_META[family]?.trainGroup || "";
+  ["sequential", "joint", "baseline"].forEach(tg => {
+    const tel = document.getElementById(`train-card-${tg}`);
+    if (tel) tel.classList.toggle("arch-mini-card--highlight", tg === tgroup);
+  });
+  if (doScroll && family) {
+    const target = document.getElementById(`arch-card-${family}`);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function renderActiveArchBanner(model) {
+  const banner = document.getElementById("active-arch-banner");
+  const mtype = model?.model_type || "";
+  document.querySelectorAll(".paradigm-pills .p-pill[data-arch-family]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.archFamily === mtype);
+  });
+  highlightArchCard(mtype, false);
+  if (!banner) return;
+
+  const meta = ARCH_FAMILY_META[mtype];
+  if (!model || !meta) {
+    banner.style.display = "none";
+    return;
+  }
+
+  const csCount = model.concept_set === "rich" ? 38 : 12;
+  const sr = model.input_sr || 100;
+  const toneCls = meta.tone === "cbm" ? " arch-inline-banner--cbm" : (meta.tone === "cem" ? " arch-inline-banner--cem" : "");
+  banner.className = `arch-inline-banner${toneCls}`;
+  banner.style.display = "";
+  banner.innerHTML = `
+    <div class="arch-inline-main">
+      <div class="arch-inline-top">
+        <span class="arch-inline-badge">${escapeHtml(meta.label)}</span>
+        <span class="arch-inline-train">${escapeHtml(meta.trainBadge)}</span>
+        <span class="arch-inline-flow">${escapeHtml(meta.flow(csCount, sr))}</span>
+      </div>
+      <div class="arch-inline-desc">${escapeHtml(meta.summary)}</div>
+    </div>
+    <button type="button" class="secondary-btn small-btn arch-inline-link" id="arch-banner-more-btn">
+      Architecture &amp; Training →
+    </button>
+  `;
+  document.getElementById("arch-banner-more-btn")?.addEventListener("click", () => {
+    switchTab("architecture", mtype);
+  });
+}
+
+function _pickBestRunForFamily(family) {
+  const cands = (state.models || []).filter(m => m.model_type === family);
+  if (!cands.length) return null;
+  cands.sort((a, b) => {
+    const score = m =>
+      (m.task === "both" ? 0 : 10) +
+      (m.concept_set === "rich" ? 0 : (m.concept_set === "minimal_subset" ? 2 : 4)) +
+      (Number(m.input_sr || 100) === 500 ? 0 : 1);
+    return score(a) - score(b);
+  });
+  return cands[0];
+}
+
+function syncArchitectureActionButtons() {
+  document.querySelectorAll("#tab-architecture .arch-try-btn[data-try-family]").forEach(btn => {
+    const fam = btn.dataset.tryFamily;
+    const pick = _pickBestRunForFamily(fam);
+    btn.disabled = !pick;
+    btn.title = pick ? `Switch to ${pick.run_name}` : `No ${fam} run available in this bundle`;
+  });
+}
+
 function updateModelMetaPills(model) {
   const csPill = document.getElementById("concept-set-pill");
   const infoPill = document.getElementById("model-info-pill");
   if (csPill) csPill.textContent = model ? `concept_set: ${model.concept_set}` : "—";
   if (infoPill) infoPill.textContent = model ? `${model.model_type} · ${model.input_sr || 100} Hz · task=${model.task}` : "—";
+  renderActiveArchBanner(model);
 }
 
 // ── Record Browser & Pagination ────────────────────────────────────────────
@@ -3838,6 +3968,26 @@ function setupEventListeners() {
   document.getElementById("cf-keep-other-chk")?.addEventListener("change", e => {
     state.cfKeepOtherTask = e.target.checked;
     if (state.activeCfPreset) applyCounterfactualPreset(state.activeCfPreset);
+  });
+
+  // Architecture guide buttons & masthead family pills
+  document.querySelectorAll(".paradigm-pills .p-pill[data-arch-family]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchTab("architecture", btn.dataset.archFamily);
+    });
+  });
+
+  document.getElementById("arch-back-workspace-btn")?.addEventListener("click", () => {
+    switchTab("workspace");
+  });
+
+  document.querySelectorAll("#tab-architecture .arch-try-btn[data-try-family]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pick = _pickBestRunForFamily(btn.dataset.tryFamily);
+      if (!pick) return;
+      switchTab("workspace");
+      selectModelRun(pick.run_name);
+    });
   });
 
   // Benchmarks tab controls
