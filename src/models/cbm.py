@@ -1,4 +1,4 @@
-"""Six ECG Age/Sex model families: cbm_independent, cbm_detached, cbm_joint, continuous cem, multitask, blackbox."""
+"""Six ECG Age/Sex model families: cbm_independent, cbm_sequential, cbm_joint, continuous cem, multitask, blackbox."""
 from __future__ import annotations
 
 import math
@@ -11,7 +11,14 @@ from src.concepts.schema import ConceptSchema
 from src.models.encoder import TemporalEncoder1D
 from src.utils import AGE_BIN_LABELS, NUM_AGE_BINS, AgeNormalizer
 
-MODEL_TYPES: Tuple[str, ...] = ("cbm_independent", "cbm_detached", "cbm_joint", "cem", "multitask", "blackbox")
+MODEL_TYPES: Tuple[str, ...] = ("cbm_independent", "cbm_sequential", "cbm_joint", "cem", "multitask", "blackbox")
+MODEL_TYPE_ALIASES: Dict[str, str] = {"cbm_detached": "cbm_sequential"}
+
+
+def normalize_model_type(model_type: str) -> str:
+    """Map legacy model identifiers (e.g. `cbm_detached`) to canonical `cbm_sequential`."""
+    m = str(model_type)
+    return MODEL_TYPE_ALIASES.get(m, m)
 
 
 class ConceptHead(nn.Module):
@@ -190,6 +197,7 @@ class ECGModel(nn.Module):
         input_sr: int = 100,
     ) -> None:
         super().__init__()
+        model_type = normalize_model_type(model_type)
         if model_type not in MODEL_TYPES:
             raise ValueError(f"Unknown model_type '{model_type}', expected one of {MODEL_TYPES}")
 
@@ -226,7 +234,7 @@ class ECGModel(nn.Module):
         )
         cbm_in_dim = schema.num_concepts + len(schema.angle_indices)
 
-        if model_type in {"cbm_independent", "cbm_detached", "cbm_joint"}:
+        if model_type in {"cbm_independent", "cbm_sequential", "cbm_joint"}:
             self.task_head = TaskHead(cbm_in_dim, task=task, age_bins=self.age_bins, hidden_dim=0)
         elif model_type == "cem":
             self.task_head = TaskHead(
@@ -278,9 +286,9 @@ class ECGModel(nn.Module):
             out.update(self.task_head(z))
             return out
 
-        # Bottleneck mixing for cbm_independent, cbm_detached, cbm_joint, cem
+        # Bottleneck mixing for cbm_independent, cbm_sequential, cbm_joint, cem
         c_used = c_act
-        if self.model_type in {"cbm_independent", "cbm_detached"}:
+        if self.model_type in {"cbm_independent", "cbm_sequential"}:
             c_used = c_used.detach()
         elif self.training and gt_concept_mask is not None:
             # Prevent task gradients from smuggling waveform features through unsupervised (mask == 0) slots
@@ -416,7 +424,7 @@ def build_model(cfg: dict, schema: ConceptSchema) -> ECGModel:
     dcfg = cfg.get("data", {})
     input_sr = int(mcfg.get("input_sr", dcfg.get("sampling_rate", 100)))
     return ECGModel(
-        model_type=str(mcfg.get("type", "cbm_detached")),
+        model_type=normalize_model_type(str(mcfg.get("type", "cbm_sequential"))),
         schema=schema,
         task=str(tcfg.get("task", "both")),
         age_bins=bool(tcfg.get("age_bins", True)),

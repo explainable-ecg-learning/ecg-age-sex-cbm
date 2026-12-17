@@ -65,7 +65,26 @@ class TestExplorerAPI(unittest.TestCase):
     def test_root_and_health(self) -> None:
         r_root = self.client.get("/")
         self.assertEqual(r_root.status_code, 200)
-        for marker in ("tab-architecture", "active-arch-banner", "cbm_independent", "arch-card-cbm_independent", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-independent", "train-card-sequential"):
+        for marker in (
+            "tab-overview",
+            "What You Can Do Here",
+            "Main Study Findings",
+            "best-models-drawer",
+            "record-browser-drawer",
+            "toggle-groups-btn",
+            "zenodo-audit-drawer",
+            "tab-architecture",
+            "active-arch-banner",
+            "cbm_independent",
+            "arch-card-cbm_independent",
+            "cbm_sequential",
+            "arch-card-cbm_sequential",
+            "6-Family Architectural Comparison",
+            "ConceptEmbeddingLayer",
+            "arch-training-section",
+            "train-card-independent",
+            "train-card-sequential",
+        ):
             self.assertIn(marker, r_root.text)
 
         for asset in ("/static/styles.css", "/static/main.js"):
@@ -114,7 +133,7 @@ class TestExplorerAPI(unittest.TestCase):
 
         models = {m["run_name"]: m for m in payload["models"]}
         self.assertIn("smoke_both", models)
-        self.assertEqual(models["smoke_both"]["model_type"], "cbm_detached")
+        self.assertEqual(models["smoke_both"]["model_type"], "cbm_sequential")
         self.assertEqual(models["smoke_both"]["concept_set"], "rich")
         self.assertEqual(models["smoke_both"]["task"], "both")
         self.assertTrue(models["smoke_both"]["age_bins"])
@@ -180,7 +199,7 @@ class TestExplorerAPI(unittest.TestCase):
         self.assertEqual(self.client.get("/records/nonexistent_ds/0").status_code, 404)
 
     def test_infer_and_intervene_cbm_and_cem(self) -> None:
-        # 1. Inference with cbm_detached (smoke_both)
+        # 1. Inference with cbm_sequential (smoke_both)
         r_inf = self.client.post(
             "/infer",
             json={"dataset": "ptbxl_test", "idx": 0, "run_name": "smoke_both", "n_mc": 5},
@@ -188,7 +207,7 @@ class TestExplorerAPI(unittest.TestCase):
         self.assertEqual(r_inf.status_code, 200)
         inf = r_inf.json()
         self.assertEqual(inf["run_name"], "smoke_both")
-        self.assertEqual(inf["model_type"], "cbm_detached")
+        self.assertEqual(inf["model_type"], "cbm_sequential")
         self.assertEqual(inf["concept_set"], "rich")
         self.assertEqual(len(inf["concepts"]), 38)
         self.assertIsNotNone(inf["age"])
@@ -197,15 +216,21 @@ class TestExplorerAPI(unittest.TestCase):
         self.assertIsNotNone(inf["concepts"][0]["age_weight"])
         self.assertIsNotNone(inf["concepts"][0]["sex_weight"])
 
-        # 2. Concept resolution by concept_set + model_type
+        # 2. Concept resolution by concept_set + model_type (canonical & legacy alias)
         r_res = self.client.post(
             "/infer",
-            json={"dataset": "ood_georgia_ecg", "idx": 0, "concept_set": "rich", "model_type": "cbm_detached", "n_mc": 3},
+            json={"dataset": "ood_georgia_ecg", "idx": 0, "concept_set": "rich", "model_type": "cbm_sequential", "n_mc": 3},
         )
         self.assertEqual(r_res.status_code, 200)
         self.assertEqual(r_res.json()["run_name"], "smoke_both")
+        r_res_legacy = self.client.post(
+            "/infer",
+            json={"dataset": "ood_georgia_ecg", "idx": 0, "concept_set": "rich", "model_type": "cbm_detached", "n_mc": 3},
+        )
+        self.assertEqual(r_res_legacy.status_code, 200)
+        self.assertEqual(r_res_legacy.json()["run_name"], "smoke_both")
 
-        # 3. Intervention on cbm_detached with physiological coupling (incl. axis ablation on QRS_axis_deg)
+        # 3. Intervention on cbm_sequential with physiological coupling (incl. axis ablation on QRS_axis_deg)
         r_int_cbm = self.client.post(
             "/intervene",
             json={
@@ -316,7 +341,7 @@ class TestExplorerAPI(unittest.TestCase):
         # compute_best_models handles None optional metrics and non-bottleneck runs cleanly
         synth_models = [
             {"run_name": "r_cem", "model_type": "cem", "concept_set": "rich", "task": "both"},
-            {"run_name": "r_det", "model_type": "cbm_detached", "concept_set": "rich", "task": "both"},
+            {"run_name": "r_det", "model_type": "cbm_sequential", "concept_set": "rich", "task": "both"},
             {"run_name": "r_bb", "model_type": "blackbox", "concept_set": "rich", "task": "both"},
             {"run_name": "r_sex_cem", "model_type": "cem", "concept_set": "rich", "task": "sex"},
         ]
@@ -332,7 +357,7 @@ class TestExplorerAPI(unittest.TestCase):
                 },
                 {
                     "run_name": "r_det",
-                    "model_type": "cbm_detached",
+                    "model_type": "cbm_sequential",
                     "concept_set": "rich",
                     "task": "both",
                     "ptbxl_test": {"age": {"mae": 10.5, "r2": 0.4}, "sex": {"auroc": 0.78}, "concepts": {}},
@@ -556,7 +581,7 @@ class TestExplorerPrecalcMode(unittest.TestCase):
         both_run = next(
             m["run_name"]
             for m in ds["models"]
-            if m["task"] == "both" and m["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"}
+            if m["task"] == "both" and m["model_type"] in {"cbm_independent", "cbm_sequential", "cbm_joint", "cem"}
         )
 
         r_inf = self.client.post("/infer", json={"dataset": "ptbxl_test", "idx": idx0, "run_name": both_run, "n_mc": 5})
@@ -657,7 +682,7 @@ with TestClient(app) as c:
     idx0 = recs[0]["idx"]
     rname = next(
         m["run_name"] for m in ds["models"]
-        if m["task"] == "both" and m["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"}
+        if m["task"] == "both" and m["model_type"] in {"cbm_independent", "cbm_sequential", "cbm_joint", "cem"}
     )
     ri = c.post("/infer", json={"dataset": "ptbxl_test", "idx": idx0, "run_name": rname})
     assert ri.status_code == 200, ri.text
@@ -702,7 +727,26 @@ print("STDLIB_BUILD_OK")
             self.assertIn("STDLIB_BUILD_OK", proc.stdout)
             html = (out_dir / "index.html").read_text(encoding="utf-8")
             self.assertIn("window.ECG_STATIC_MODE = true", html)
-            for marker in ("tab-architecture", "active-arch-banner", "cbm_independent", "arch-card-cbm_independent", "cbm_detached", "ConceptEmbeddingLayer", "arch-training-section", "train-card-independent", "train-card-sequential"):
+            for marker in (
+            "tab-overview",
+            "What You Can Do Here",
+            "Main Study Findings",
+            "best-models-drawer",
+            "record-browser-drawer",
+            "toggle-groups-btn",
+            "zenodo-audit-drawer",
+            "tab-architecture",
+            "active-arch-banner",
+            "cbm_independent",
+            "arch-card-cbm_independent",
+            "cbm_sequential",
+            "arch-card-cbm_sequential",
+            "6-Family Architectural Comparison",
+            "ConceptEmbeddingLayer",
+            "arch-training-section",
+            "train-card-independent",
+            "train-card-sequential",
+        ):
                 self.assertIn(marker, html)
             self.assertTrue((out_dir / "static" / "manifest.json").is_file())
             self.assertTrue((out_dir / "static" / "benchmarks.json").is_file())

@@ -86,7 +86,7 @@ class TestCounterfactualUnit(unittest.TestCase):
         age_stats = AgeNormalizer(60.0, 15.0)
         x = torch.randn(1, 12, 1000)
 
-        for mtype in ("cbm_detached", "cem"):
+        for mtype in ("cbm_sequential", "cem"):
             model = ECGModel(mtype, schema, task="both", age_bins=True, base_channels=16)
             # Amplify linear task weights so counterfactuals can decisively reach targets on synthetic signal
             with torch.no_grad():
@@ -121,14 +121,14 @@ class TestCounterfactualUnit(unittest.TestCase):
             solve_counterfactual("unknown_preset", schema, norm, base_c, eval_fn)
 
         # Task mismatch raises ValueError (age-only model with flip_sex; sex-only model with age_younger_15)
-        age_only = ECGModel("cbm_detached", schema, task="age", age_bins=True, base_channels=16).eval()
+        age_only = ECGModel("cbm_sequential", schema, task="age", age_bins=True, base_channels=16).eval()
         with torch.no_grad():
             det_a = age_only(x)
         eval_age = make_torch_head_evaluator(age_only, det_a, age_stats, torch.device("cpu"))
         with self.assertRaises(ValueError):
             solve_counterfactual("flip_sex", schema, norm, det_a["c_act"][0].numpy(), eval_age)
 
-        sex_only = ECGModel("cbm_detached", schema, task="sex", age_bins=False, base_channels=16).eval()
+        sex_only = ECGModel("cbm_sequential", schema, task="sex", age_bins=False, base_channels=16).eval()
         with torch.no_grad():
             det_s = sex_only(x)
         eval_sex = make_torch_head_evaluator(sex_only, det_s, age_stats, torch.device("cpu"))
@@ -165,7 +165,7 @@ class TestCounterfactualUnit(unittest.TestCase):
 
     @unittest.skipUnless(
         (FULL_CACHE_500 / "ptbxl_test.h5").exists()
-        and (FULL_RUNS / "rich_both_cbm_detached_500hz" / "best_model.pt").exists()
+        and (FULL_RUNS / "rich_both_cbm_sequential_500hz" / "best_model.pt").exists()
         and (FULL_RUNS / "rich_both_cem_500hz" / "best_model.pt").exists()
         and (FULL_RUNS / "minimal_subset_both_cem_500hz" / "best_model.pt").exists(),
         "Full 500 Hz runs/cache not available.",
@@ -175,8 +175,8 @@ class TestCounterfactualUnit(unittest.TestCase):
             sig = fh["signals"][0].astype(np.float32)
         xt = torch.from_numpy(sig).unsqueeze(0)
 
-        # 1. rich_both_cbm_detached_500hz should achieve flip_sex <= 5 edits and all age targets
-        m_det, _, norm_det, age_det = load_checkpoint_model(FULL_RUNS / "rich_both_cbm_detached_500hz", torch.device("cpu"))
+        # 1. rich_both_cbm_sequential_500hz should achieve flip_sex <= 5 edits and all age targets
+        m_det, _, norm_det, age_det = load_checkpoint_model(FULL_RUNS / "rich_both_cbm_sequential_500hz", torch.device("cpu"))
         m_det.eval()
         with torch.no_grad():
             det_out = m_det(xt)

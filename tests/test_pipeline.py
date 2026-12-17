@@ -43,7 +43,7 @@ class TestPipelineHardening(unittest.TestCase):
         qrs_i = schema.index("QRS_axis_deg")
         x = torch.randn(1, 12, 1000)
 
-        for mtype in ("cbm_detached", "cem"):
+        for mtype in ("cbm_sequential", "cem"):
             model = ECGModel(mtype, schema, task="both", age_bins=True, base_channels=16)
             model.eval()
             with torch.no_grad():

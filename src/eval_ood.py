@@ -79,7 +79,7 @@ def evaluate_ood(
                 c_rs.append(float(c_res["continuous_r"]))
 
         # GT-concept intervention comparison for bottleneck models
-        if model.model_type in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"}:
+        if model.model_type in {"cbm_independent", "cbm_sequential", "cbm_joint", "cem"}:
             age_gt_preds, sex_gt_probs = [], []
             for b in loader:
                 sig = b["signal"].to(dev, non_blocking=True)

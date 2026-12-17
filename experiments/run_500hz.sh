@@ -64,7 +64,7 @@ fi
 
 # 2. Define focused 9-run 500 Hz suite: name|config|concept_set|model_type|task|age_bins_flag|optional_init_stage1_from
 JOBS=(
-  "rich_both_cbm_detached_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_detached|both|--age-bins|"
+  "rich_both_cbm_sequential_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_sequential|both|--age-bins|"
   "rich_both_cbm_joint_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_joint|both|--age-bins|"
   "rich_both_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|both|--age-bins|"
   "rich_both_multitask_500hz|configs/ptbxl_rich_500hz.yaml|rich|multitask|both|--age-bins|"
@@ -72,7 +72,7 @@ JOBS=(
   "minimal_subset_both_cem_500hz|configs/ptbxl_minimal_subset_500hz.yaml|minimal_subset|cem|both|--age-bins|"
   "rich_age_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|age|--age-bins|"
   "rich_sex_cem_500hz|configs/ptbxl_rich_500hz.yaml|rich|cem|sex|--no-age-bins|"
-  "rich_both_cbm_independent_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_independent|both|--age-bins|rich_both_cbm_detached_500hz"
+  "rich_both_cbm_independent_500hz|configs/ptbxl_rich_500hz.yaml|rich|cbm_independent|both|--age-bins|rich_both_cbm_sequential_500hz"
 )
 
 run_single_job() {

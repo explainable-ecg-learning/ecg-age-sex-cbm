@@ -208,8 +208,8 @@ def _append_best_leaderboard(lines: List[str], records: List[Dict[str, Any]]) ->
          [r for r in records if r.get("task") == "both" and r.get("model_type") == "cem"],
          lambda r: (r.get("ood") or {}).get("macro_avg", {}).get("age_mae"), False,
          lambda r, v: f"OOD Age MAE `{v:.4f}` yr", lambda r: f"OOD Sex AUC `{_fmt((r.get('ood') or {}).get('macro_avg', {}).get('sex_auroc'))}`"),
-        ("Best Strictly Bottlenecked", "both", "Min Age MAE (`cbm_detached` / `cbm_independent`)",
-         [r for r in records if r.get("task") == "both" and r.get("model_type") in {"cbm_independent", "cbm_detached"}],
+        ("Best Strictly Bottlenecked", "both", "Min Age MAE (`cbm_sequential` / `cbm_independent`)",
+         [r for r in records if r.get("task") == "both" and r.get("model_type") in {"cbm_independent", "cbm_sequential"}],
          lambda r: r["ptbxl_test"].get("age", {}).get("mae"), False,
          lambda r, v: f"Age MAE `{v:.4f}` yr", lambda r: f"Sex AUC `{_fmt(r['ptbxl_test'].get('sex', {}).get('auroc'))}` · `r_c={_fmt(r['ptbxl_test'].get('concepts', {}).get('continuous_r'), 3)}`"),
         ("Best OOD Generalizer (Overall)", "both", "Min OOD Macro Age MAE",
@@ -430,7 +430,7 @@ def collect_results(
     by_key = {(r.get("concept_set"), r.get("model_type"), r.get("task"), int(r.get("input_sr", 100))): r for r in records}
     pairs = [
         ("rich", "cbm_independent", "both"),
-        ("rich", "cbm_detached", "both"),
+        ("rich", "cbm_sequential", "both"),
         ("rich", "cbm_joint", "both"),
         ("rich", "cem", "both"),
         ("rich", "multitask", "both"),
@@ -563,11 +563,11 @@ def collect_results(
     ])
     proc_labels = {
         "cbm_independent": "Independent (`c_gt → y`)",
-        "cbm_detached": "Sequential (`ĉ.detach() → y`)",
+        "cbm_sequential": "Sequential (`ĉ.detach() → y`)",
         "cbm_joint": "Joint (`L_t + λL_c`, `RandInt`)",
     }
     for cset_k, sr_k, tk_k in cbm_compare_rows:
-        for mt_k in ("cbm_independent", "cbm_detached", "cbm_joint"):
+        for mt_k in ("cbm_independent", "cbm_sequential", "cbm_joint"):
             r = by_key.get((cset_k, mt_k, tk_k, sr_k))
             if not r:
                 continue

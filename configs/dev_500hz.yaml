@@ -16,7 +16,7 @@ concepts:
   clip_z: 5.0
 
 model:
-  type: "cem"            # cbm_detached | cbm_joint | cem | multitask | blackbox
+  type: "cem"            # cbm_independent | cbm_sequential | cbm_joint | cem | multitask | blackbox
   input_sr: 500
   in_channels: 12
   base_channels: 64

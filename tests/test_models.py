@@ -12,7 +12,7 @@ import torch
 import yaml
 
 from src.concepts.schema import get_schema
-from src.models.cbm import MODEL_TYPES, ECGModel
+from src.models.cbm import MODEL_TYPES, ECGModel, normalize_model_type
 from src.models.losses import ConceptLoss, TaskLoss
 from src.train import train_from_config
 from src.utils import AgeNormalizer
@@ -52,7 +52,7 @@ class TestModelsAndLosses(unittest.TestCase):
     def test_cbm_detached_stops_task_gradients(self) -> None:
         schema = get_schema("rich")
         x = torch.randn(4, 12, 1000)
-        for mtype in ("cbm_detached", "cbm_independent"):
+        for mtype in ("cbm_sequential", "cbm_independent"):
             model = ECGModel(mtype, schema, task="both", age_bins=True, base_channels=16)
             out = model(x)
             loss = out["age_mu_norm"].sum() + out["sex_logit"].sum()
@@ -74,14 +74,14 @@ class TestModelsAndLosses(unittest.TestCase):
             root = Path(td)
             cfg_det = copy.deepcopy(base_cfg)
             cfg_det["concepts"]["concept_set"] = "minimal"
-            cfg_det["model"]["type"] = "cbm_detached"
+            cfg_det["model"]["type"] = "cbm_sequential"
             cfg_det["training"]["stage1_epochs"] = 1
             cfg_det["training"]["stage2_epochs"] = 1
             cfg_det["training"]["num_workers"] = 0
             cfg_det["training"]["bf16"] = False
             s_det = train_from_config(cfg_det, root / "det", dev)
             self.assertTrue((root / "det" / "best_model.pt").exists())
-            self.assertEqual(s_det["model_type"], "cbm_detached")
+            self.assertEqual(s_det["model_type"], "cbm_sequential")
 
             cfg_ind = copy.deepcopy(cfg_det)
             cfg_ind["model"]["type"] = "cbm_independent"
@@ -96,10 +96,12 @@ class TestModelsAndLosses(unittest.TestCase):
                 if k.startswith("encoder.") or k.startswith("concept_head."):
                     self.assertTrue(torch.equal(ck_det["model_state"][k], ck_ind["model_state"][k]), msg=k)
 
-            # Also verify Stage-1 from scratch works for cbm_independent
+            # Also verify Stage-1 from scratch works for cbm_independent and legacy alias maps cleanly
             s_ind_full = train_from_config(cfg_ind, root / "ind_scratch", dev)
             self.assertIsNone(s_ind_full["stage1_reused_from"])
             self.assertTrue((root / "ind_scratch" / "best_model.pt").exists())
+            self.assertEqual(normalize_model_type("cbm_detached"), "cbm_sequential")
+            self.assertEqual(ECGModel("cbm_detached", get_schema("minimal"), base_channels=8).model_type, "cbm_sequential")
 
     def test_periodic_angular_loss_and_continuous_cem_interventions(self) -> None:
         rich = get_schema("rich")
@@ -174,7 +176,7 @@ class TestModelsAndLosses(unittest.TestCase):
         self.assertIn("return", hints)
 
         schema = get_schema("rich")
-        model = ECGModel("cbm_detached", schema, task="both", base_channels=16)
+        model = ECGModel("cbm_sequential", schema, task="both", base_channels=16)
         model.eval()
         x = torch.randn(3, 12, 1000)
 

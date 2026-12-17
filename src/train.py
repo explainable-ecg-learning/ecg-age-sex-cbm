@@ -1,11 +1,11 @@
 """Training CLI for ECG Age & Sex CBMs, CEMs, Multi-Task, and Black-Box baselines.
 
 Supports `--task age|sex|both`, `--age-bins`, `--concept-set minimal|minimal_subset|rich`,
-2-stage Independent (`cbm_independent`) and Sequential (`cbm_detached`) CBMs
+2-stage Independent (`cbm_independent`) and Sequential (`cbm_sequential`) CBMs
 (with optional `--init-stage1-from` Stage-1 checkpoint reuse), BF16/TF32, and early stopping.
 
 Usage:
-    .venv/bin/python -m src.train --config configs/dev.yaml --task both --age-bins --concept-set rich --model-type cbm_detached --run-dir runs/smoke_both
+    .venv/bin/python -m src.train --config configs/dev.yaml --task both --age-bins --concept-set rich --model-type cbm_sequential --run-dir runs/smoke_both
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from sklearn.metrics import roc_auc_score
 
 from src.concepts.schema import ConceptNormalizer, get_schema
 from src.data.datasets import ECGAgeSexDataset, create_dataloader
-from src.models.cbm import MODEL_TYPES, ECGModel, build_model
+from src.models.cbm import MODEL_TYPE_ALIASES, MODEL_TYPES, ECGModel, build_model, normalize_model_type
 from src.models.losses import ConceptLoss, TaskLoss
 from src.utils import AgeNormalizer, set_seed
 
@@ -220,7 +220,8 @@ def train_from_config(
 
     cache_dir = Path(dcfg["cache_dir"])
     concept_set = str(ccfg["concept_set"])
-    model_type = str(mcfg["type"])
+    model_type = normalize_model_type(str(mcfg["type"]))
+    mcfg["type"] = model_type
     task = str(tcfg["task"])
     age_bins = bool(tcfg.get("age_bins", True) and task in {"age", "both"})
 
@@ -265,7 +266,7 @@ def train_from_config(
     t0 = time.time()
 
     stage1_reused_from: Optional[str] = None
-    if model_type in {"cbm_detached", "cbm_independent"}:
+    if model_type in {"cbm_sequential", "cbm_independent"}:
         # Stage 1: Train encoder + concept_head on ConceptLoss (or load frozen Stage 1 checkpoint)
         s1_epochs = int(tcfg.get("stage1_epochs", 35))
         s2_epochs = int(tcfg.get("stage2_epochs", 25))
@@ -325,7 +326,7 @@ def train_from_config(
             model.load_state_dict(best_s1_state)
 
         # Stage 2: Freeze encoder & concept_head, train transparent task_head
-        # - cbm_detached (Sequential CBM): trained on predicted c_act.detach()
+        # - cbm_sequential (Sequential CBM): trained on predicted c_act.detach()
         # - cbm_independent (Independent CBM): trained strictly on GT concepts b["concepts_norm"]
         for p in model.encoder.parameters():
             p.requires_grad = False
@@ -484,7 +485,7 @@ def main() -> None:
     parser.add_argument("--task", choices=("age", "sex", "both"), default=None)
     parser.add_argument("--age-bins", action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument("--concept-set", choices=("minimal", "minimal_subset", "rich"), default=None)
-    parser.add_argument("--model-type", choices=MODEL_TYPES, default=None)
+    parser.add_argument("--model-type", choices=MODEL_TYPES + tuple(MODEL_TYPE_ALIASES.keys()), default=None)
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--stage1-epochs", type=int, default=None)
     parser.add_argument("--stage2-epochs", type=int, default=None)
@@ -507,7 +508,7 @@ def main() -> None:
     if args.concept_set is not None:
         cfg["concepts"]["concept_set"] = args.concept_set
     if args.model_type is not None:
-        cfg["model"]["type"] = args.model_type
+        cfg["model"]["type"] = normalize_model_type(args.model_type)
     if args.epochs is not None:
         cfg["training"]["epochs"] = args.epochs
     if args.stage1_epochs is not None:

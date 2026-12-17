@@ -750,7 +750,7 @@ def _extract_model_head_weights(
     if ckpt.get("concept_set") != "rich":
         return None, None
     mtype = ckpt.get("config", {}).get("model", {}).get("type", ckpt.get("model_type"))
-    if mtype not in {"cbm_independent", "cbm_detached", "cbm_joint"}:
+    if mtype not in {"cbm_independent", "cbm_sequential", "cbm_joint"}:
         return None, None
 
     state = ckpt["model_state"]
@@ -852,18 +852,18 @@ def _compute_model_alignment(
 
     pairwise: Dict[str, Any] = {}
     pair_specs = (
-        ("single_vs_multi_age_cbm_detached", "rich_age_cbm_detached", "rich_both_cbm_detached", "w_age"),
-        ("single_vs_multi_sex_cbm_detached", "rich_sex_cbm_detached", "rich_both_cbm_detached", "w_sex"),
+        ("single_vs_multi_age_cbm_sequential", "rich_age_cbm_sequential", "rich_both_cbm_sequential", "w_age"),
+        ("single_vs_multi_sex_cbm_sequential", "rich_sex_cbm_sequential", "rich_both_cbm_sequential", "w_sex"),
         ("single_vs_multi_age_cem", "rich_age_cem", "rich_both_cem", "cf_age"),
         ("single_vs_multi_sex_cem", "rich_sex_cem", "rich_both_cem", "cf_sex"),
-        ("sr_100_vs_500_age_cbm_detached", "rich_both_cbm_detached", "rich_both_cbm_detached_500hz", "w_age"),
-        ("sr_100_vs_500_sex_cbm_detached", "rich_both_cbm_detached", "rich_both_cbm_detached_500hz", "w_sex"),
+        ("sr_100_vs_500_age_cbm_sequential", "rich_both_cbm_sequential", "rich_both_cbm_sequential_500hz", "w_age"),
+        ("sr_100_vs_500_sex_cbm_sequential", "rich_both_cbm_sequential", "rich_both_cbm_sequential_500hz", "w_sex"),
         ("sr_100_vs_500_age_cem", "rich_both_cem", "rich_both_cem_500hz", "cf_age"),
         ("sr_100_vs_500_sex_cem", "rich_both_cem", "rich_both_cem_500hz", "cf_sex"),
-        ("indep_vs_seq_age_rich_100hz", "rich_both_cbm_independent", "rich_both_cbm_detached", "w_age"),
-        ("indep_vs_seq_sex_rich_100hz", "rich_both_cbm_independent", "rich_both_cbm_detached", "w_sex"),
-        ("indep_vs_seq_age_rich_500hz", "rich_both_cbm_independent_500hz", "rich_both_cbm_detached_500hz", "w_age"),
-        ("indep_vs_seq_sex_rich_500hz", "rich_both_cbm_independent_500hz", "rich_both_cbm_detached_500hz", "w_sex"),
+        ("indep_vs_seq_age_rich_100hz", "rich_both_cbm_independent", "rich_both_cbm_sequential", "w_age"),
+        ("indep_vs_seq_sex_rich_100hz", "rich_both_cbm_independent", "rich_both_cbm_sequential", "w_sex"),
+        ("indep_vs_seq_age_rich_500hz", "rich_both_cbm_independent_500hz", "rich_both_cbm_sequential_500hz", "w_age"),
+        ("indep_vs_seq_sex_rich_500hz", "rich_both_cbm_independent_500hz", "rich_both_cbm_sequential_500hz", "w_sex"),
     )
     for label, a_name, b_name, vkey in pair_specs:
         va = head_vectors.get(a_name, {}).get(vkey)
@@ -1097,7 +1097,7 @@ def run_concept_task_analysis(
     ref_cbm_run = next(
         (
             cand
-            for cand in ("rich_both_cbm_detached_500hz", "rich_both_cbm_detached", "smoke_both")
+            for cand in ("rich_both_cbm_sequential_500hz", "rich_both_cbm_sequential", "smoke_both")
             if cand in model_alignment.get("runs", {})
         ),
         next(iter(model_alignment.get("runs", {})), None),

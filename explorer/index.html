@@ -25,11 +25,14 @@
       </div>
 
       <nav class="primary-nav" role="tablist" aria-label="Explorer Views">
-        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="workspace" id="tab-btn-workspace">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview" id="tab-btn-overview">
+          Overview
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-tab="workspace" id="tab-btn-workspace">
           Workspace
         </button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="benchmarks" id="tab-btn-benchmarks">
-          Benchmarks &amp; Attributions
+          Benchmarks
         </button>
         <button class="nav-tab" role="tab" aria-selected="false" data-tab="architecture" id="tab-btn-architecture">
           Architecture &amp; Training
@@ -45,29 +48,195 @@
 
   <main id="top" class="page-wrap">
     <!-- ════════════════════════════════════════════════════════════════════ -->
-    <!-- TAB 1: WORKSPACE                                                     -->
+    <!-- TAB 1: OVERVIEW (MAIN FINDINGS & WHAT YOU CAN DO)                    -->
     <!-- ════════════════════════════════════════════════════════════════════ -->
-    <section id="tab-workspace" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-workspace">
+    <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-overview">
+      <section class="overview-hero">
+        <div class="overview-hero-copy">
+          <span class="masthead-kicker">ECG-AgeSex-CBM · Study Guide &amp; Interactive Showcase</span>
+          <h1 class="overview-h1">
+            <span class="name-light">Interpretable 12-Lead ECG</span>
+            <span class="name-bold">Age &amp; Sex Prediction</span>
+          </h1>
+          <p class="overview-lead">
+            Predicts continuous biological ECG-Age (<code>±σ</code>) and Sex from calibrated millivolt waveforms (<code>100</code> &amp; <code>500 Hz</code>) through <code>38</code> audited clinical heartbeat concepts—revealing when models use real electrophysiology vs. hidden concept leakage across <code>138,338</code> adult ECGs.
+          </p>
+          <div class="overview-cta-row">
+            <button type="button" class="primary-btn" data-overview-action="workspace">
+              Open Interactive Workspace →
+            </button>
+            <button type="button" class="secondary-btn" data-overview-action="benchmarks">
+              Explore 33-Run Benchmarks
+            </button>
+            <button type="button" class="secondary-btn" data-overview-action="arch-table">
+              Compare 6 Architectures
+            </button>
+          </div>
+        </div>
+        <div class="overview-kpis" aria-label="Study scale at a glance">
+          <div class="overview-kpi">
+            <div class="overview-kpi-val">138,338</div>
+            <div class="overview-kpi-lbl">Adult ECGs · PTB-XL + 3 OOD Cohorts</div>
+          </div>
+          <div class="overview-kpi">
+            <div class="overview-kpi-val">33 Models</div>
+            <div class="overview-kpi-lbl">6 Families · 100 &amp; 500 Hz</div>
+          </div>
+          <div class="overview-kpi">
+            <div class="overview-kpi-val">38 Concepts</div>
+            <div class="overview-kpi-lbl">P/Q/R/S/T/U, Voltages, Axes &amp; HRV</div>
+          </div>
+          <div class="overview-kpi">
+            <div class="overview-kpi-val">Zero-Shot</div>
+            <div class="overview-kpi-lbl">Georgia · Chapman · CODE-15%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 01: What You Can Do -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">01</span> What You Can Do Here
+          </h2>
+          <span class="meta-label">Click any workflow to jump straight to that view</span>
+        </div>
+
+        <div class="overview-grid-4">
+          <button type="button" class="overview-action-card" data-overview-action="try-sequential">
+            <span class="overview-step">Workflow 1</span>
+            <h3 class="overview-card-title">Inspect 12-Lead ECGs &amp; Concept Sliders</h3>
+            <p class="overview-card-body">
+              Switch PTB-XL Fold 10 and OOD ECGs in calibrated physical mV, inspect heteroscedastic uncertainties, and drag heartbeat concept sliders live.
+            </p>
+            <span class="overview-card-link">Open Sequential CBM →</span>
+          </button>
+
+          <button type="button" class="overview-action-card" data-overview-action="try-cf">
+            <span class="overview-step">Workflow 2</span>
+            <h3 class="overview-card-title">Run One-Click Auto Counterfactuals</h3>
+            <p class="overview-card-body">
+              Automatically steer up to <code>k</code> physiologically bounded concepts to flip predicted Sex, shift Age by <code>±15 yr</code>, or jump decade classes.
+            </p>
+            <span class="overview-card-link">Try Flip Sex CF →</span>
+          </button>
+
+          <button type="button" class="overview-action-card" data-overview-action="arch-table">
+            <span class="overview-step">Workflow 3</span>
+            <h3 class="overview-card-title">Compare 6 Families &amp; 3 CBM Procedures</h3>
+            <p class="overview-card-body">
+              Contrast Independent (<code>c_gt → y</code>), Sequential (<code>ĉ.detach()</code>), Joint + RandInt, continuous CEM, Multi-Task, and Black-Box designs.
+            </p>
+            <span class="overview-card-link">View 6-Family Table →</span>
+          </button>
+
+          <button type="button" class="overview-action-card" data-overview-action="biology">
+            <span class="overview-step">Workflow 4</span>
+            <h3 class="overview-card-title">Explore Benchmarks &amp; Biomarker Biology</h3>
+            <p class="overview-card-body">
+              Audit Excess Leakage Δ, intervention curves, cross-cohort OOD stability, and which ECG voltages vs. axes separate Age from Sex.
+            </p>
+            <span class="overview-card-link">View Age vs. Sex Map →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 02: Main Study Findings -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">02</span> Main Study Findings
+          </h2>
+          <span class="meta-label">PTB-XL Fold 10 (<code>n = 2,061</code>) &amp; Zero-Shot OOD (<code>117,857</code> ECGs)</span>
+        </div>
+
+        <div class="overview-grid-2">
+          <article class="overview-finding-card overview-finding-card--cem">
+            <div class="overview-finding-top">
+              <span class="overview-finding-tag overview-finding-tag--cem">Finding 1 · Pareto Frontier</span>
+              <span class="overview-finding-stat">7.04 yr · 0.925 AUC</span>
+            </div>
+            <h3 class="overview-card-title">Continuous CEM Matches Black-Box Accuracy Without Concept Leakage</h3>
+            <p class="overview-card-body">
+              Joint scalar bottlenecks (<code>cbm_joint</code>) hit low MAE only via heavy residual leakage (<code>Excess Δ = +3.95 to +6.72 yr</code>). Continuous CEM (<code>minimal_subset_both_cem_500hz</code>) wins overall Fold-10 Age MAE (<code>7.035 yr</code>), Sex AUROC (<code>0.9246</code>), and OOD Age MAE (<code>9.478 yr</code>) with near-zero Excess Leakage (<code>−0.014 yr</code>).
+            </p>
+            <div class="overview-card-foot">
+              <button type="button" class="secondary-btn small-btn" data-overview-action="try-best-cem">
+                Load Best CEM in Workspace →
+              </button>
+            </div>
+          </article>
+
+          <article class="overview-finding-card overview-finding-card--cbm">
+            <div class="overview-finding-top">
+              <span class="overview-finding-tag overview-finding-tag--cbm">Finding 2 · CBM Training</span>
+              <span class="overview-finding-stat">ρ_GT = 0.941 (Indep)</span>
+            </div>
+            <h3 class="overview-card-title">Independent vs. Sequential CBM: Truth Alignment vs. Noise Calibration</h3>
+            <p class="overview-card-body">
+              Reusing identical frozen Stage-1 concept encoders (<code>r_c = 0.876</code>), Independent CBM (<code>c_gt → y</code>) recovers the cleanest physiological weights (<code>Spearman ρ = 0.941</code> vs. GT Age Ridge) and best Oracle <code>k=K</code> head (<code>10.91 yr / 0.763</code>), whereas Sequential CBM (<code>ĉ.detach() → y</code>) adapts to predicted-concept noise for slightly better <code>k=0</code> Fold-10 accuracy (<code>10.76 yr / 0.777</code>) and sharp 1–2-edit counterfactual flips.
+            </p>
+            <div class="overview-card-foot">
+              <button type="button" class="secondary-btn small-btn" data-overview-action="arch-cbm">
+                Compare Independent vs. Sequential →
+              </button>
+            </div>
+          </article>
+
+          <article class="overview-finding-card">
+            <div class="overview-finding-top">
+              <span class="overview-finding-tag overview-finding-tag--ok">Finding 3 · Physiology</span>
+              <span class="overview-finding-stat">15 Age · 5 Sex Biomarkers</span>
+            </div>
+            <h3 class="overview-card-title">Calibrated Physical mV Cleanly Separates ECG-Age from Biological Sex</h3>
+            <p class="overview-card-body">
+              Across <code>138,338</code> adults, <strong>Age</strong> is governed by Lead-II amplitude &amp; frontal axis decline (<code>R_amp_II r = −0.355</code>, <code>T_amp_II r = −0.350</code>, <code>QRS_axis_deg r = −0.323</code>), whereas <strong>Sex</strong> is driven by precordial amplitudes (<code>T_amp_V2 d = +0.566</code>, <code>ST_dev_ant d = +0.357</code>; removing Precordial Voltages causes a <code>−0.0820</code> AUROC drop)—explaining why <code>minimal</code> (12) lags <code>rich</code> (38) on linear Sex.
+            </p>
+            <div class="overview-card-foot">
+              <button type="button" class="secondary-btn small-btn" data-overview-action="biology">
+                Explore Concept–Task Biology →
+              </button>
+            </div>
+          </article>
+
+          <article class="overview-finding-card">
+            <div class="overview-finding-top">
+              <span class="overview-finding-tag overview-finding-tag--info">Finding 4 · 500 Hz &amp; OOD</span>
+              <span class="overview-finding-stat">8/8 Fidelity Gains</span>
+            </div>
+            <h3 class="overview-card-title">Native 500 Hz Improves Waveform Concept Fidelity &amp; OOD Transfer</h3>
+            <p class="overview-card-body">
+              Increasing input resolution from <code>100 Hz</code> to native <code>500 Hz</code> (<code>12 × 5000</code>) raises Concept Pearson <code>r</code> across all <code>8/8</code> paired concept-supervised models (<code>r_c = 0.876</code> in-domain, <code>0.817–0.868</code> zero-shot OOD), while <code>rich_both_multitask_500hz</code> reaches <code>0.8601</code> zero-shot OOD Sex AUROC across Georgia, Chapman-Shaoxing, and CODE-15%.
+            </p>
+            <div class="overview-card-foot">
+              <button type="button" class="secondary-btn small-btn" data-overview-action="ood-bench">
+                Inspect OOD Generalization →
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 2: WORKSPACE                                                     -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-workspace" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-workspace" style="display:none">
       <div class="masthead-compact">
         <div class="masthead-copy">
-          <span class="masthead-kicker">Interpretable 12-Lead ECG · Age &amp; Biological Sex</span>
+          <span class="masthead-kicker">Interactive 12-Lead ECG · Concept Inspection &amp; Interventions</span>
           <h1 class="masthead-h1">
-            <span class="name-light">Calibrated Waveform Bottlenecks</span>
-            <span class="name-bold">with Causal Concept Interventions</span>
+            <span class="name-light">Workspace</span>
+            <span class="name-bold">Concept Bottleneck &amp; Counterfactuals</span>
           </h1>
         </div>
-        <div class="paradigm-pills" aria-label="Model families (click to inspect architecture)">
-          <button type="button" class="p-pill p-pill--indep" data-arch-family="cbm_independent" title="2-stage Independent CBM: Stage 2 TaskHead trained strictly on GT concepts (click to view architecture)">cbm_independent</button>
-          <button type="button" class="p-pill p-pill--cbm" data-arch-family="cbm_detached" title="2-stage Sequential CBM: Stage 2 trained on frozen predicted concepts (click to view architecture)">cbm_detached</button>
-          <button type="button" class="p-pill p-pill--cbm" data-arch-family="cbm_joint" title="Jointly trained linear concept bottleneck (click to view architecture)">cbm_joint</button>
-          <button type="button" class="p-pill p-pill--cem" data-arch-family="cem" title="Non-saturating continuous, presence &amp; 2π-periodic angle concept embeddings (click to view architecture)">cem</button>
-          <button type="button" class="p-pill" data-arch-family="multitask" title="Shared encoder with auxiliary concept head (click to view architecture)">multitask</button>
-          <button type="button" class="p-pill" data-arch-family="blackbox" title="Unconstrained ResNet baseline (click to view architecture)">blackbox</button>
-        </div>
+        <button type="button" class="secondary-btn small-btn" data-overview-action="overview">
+          ← Findings Overview
+        </button>
       </div>
 
-      <!-- ── Controls & Record Browser ──────────────────────────────────── -->
-      <section class="controls" aria-label="Dataset, Model, and Record Filters">
+      <!-- ── Controls & Collapsible Drawers ─────────────────────────────── -->
+      <section class="controls" aria-label="Dataset, Model, and Record Controls">
         <div class="control-row control-row--primary">
           <div class="ctrl-field">
             <label for="dataset-select">Dataset</label>
@@ -83,92 +252,111 @@
             </select>
           </div>
 
+          <div class="ctrl-stepper">
+            <button id="rec-prev-btn" class="secondary-btn small-btn" type="button" title="Previous record">↑ Prev</button>
+            <button id="rec-next-btn" class="secondary-btn small-btn" type="button" title="Next record">Next ↓</button>
+          </div>
+
           <div class="ctrl-meta-pills">
-            <span id="concept-set-pill" class="meta-pill">—</span>
+            <span id="concept-set-pill" class="meta-pill" style="display:none">—</span>
             <span id="model-info-pill" class="meta-pill">—</span>
           </div>
         </div>
 
-        <div id="best-models-bar" class="best-models-bar" aria-label="Best models by task"></div>
-
         <div id="active-arch-banner" class="arch-inline-banner" aria-live="polite"></div>
 
-        <div class="control-row control-row--filters">
-          <div class="ctrl-field">
-            <label for="filter-superclass">Superclass</label>
-            <select id="filter-superclass">
-              <option value="">All</option>
-              <option value="NORM">NORM</option>
-              <option value="MI">MI</option>
-              <option value="STTC">STTC</option>
-              <option value="CD">CD</option>
-              <option value="HYP">HYP</option>
-            </select>
-          </div>
-
-          <div class="ctrl-field">
-            <label for="filter-sex">Sex</label>
-            <select id="filter-sex">
-              <option value="">All</option>
-              <option value="1">Male (1)</option>
-              <option value="0">Female (0)</option>
-            </select>
-          </div>
-
-          <div class="ctrl-field">
-            <label for="filter-age-min">Age</label>
-            <div class="age-range-inputs">
-              <input id="filter-age-min" type="number" min="18" max="89" placeholder="18" title="Minimum age (years)" />
-              <span class="range-sep">–</span>
-              <input id="filter-age-max" type="number" min="18" max="89" placeholder="89" title="Maximum age (years)" />
+        <div class="ctrl-drawers">
+          <details class="ctrl-drawer" id="best-models-drawer">
+            <summary class="ctrl-drawer-summary">
+              <span>Quick Picks: Best Models by Task (Both · Age · Sex)</span>
+            </summary>
+            <div class="ctrl-drawer-body">
+              <div id="best-models-bar" class="best-models-bar" aria-label="Best models by task"></div>
             </div>
-          </div>
+          </details>
 
-          <label class="chk-inline" title="Show only 0_clean audited records">
-            <input id="filter-clean" type="checkbox" />
-            <span>0_clean only</span>
-          </label>
+          <details class="ctrl-drawer" id="record-browser-drawer">
+            <summary class="ctrl-drawer-summary">
+              <span>Browse &amp; Filter Records</span>
+              <span id="records-drawer-count" class="mono-muted"></span>
+            </summary>
+            <div class="ctrl-drawer-body">
+              <div class="control-row control-row--filters">
+                <div class="ctrl-field">
+                  <label for="filter-superclass">Superclass</label>
+                  <select id="filter-superclass">
+                    <option value="">All</option>
+                    <option value="NORM">NORM</option>
+                    <option value="MI">MI</option>
+                    <option value="STTC">STTC</option>
+                    <option value="CD">CD</option>
+                    <option value="HYP">HYP</option>
+                  </select>
+                </div>
 
-          <div class="ctrl-field ctrl-field--search">
-            <label for="filter-q">Search</label>
-            <input id="filter-q" type="text" placeholder="Record ID / dx…" />
-          </div>
+                <div class="ctrl-field">
+                  <label for="filter-sex">Sex</label>
+                  <select id="filter-sex">
+                    <option value="">All</option>
+                    <option value="1">Male (1)</option>
+                    <option value="0">Female (0)</option>
+                  </select>
+                </div>
 
-          <button id="clear-filters-btn" class="secondary-btn small-btn" type="button">Clear Filters</button>
-        </div>
+                <div class="ctrl-field">
+                  <label for="filter-age-min">Age</label>
+                  <div class="age-range-inputs">
+                    <input id="filter-age-min" type="number" min="18" max="89" placeholder="18" title="Minimum age (years)" />
+                    <span class="range-sep">–</span>
+                    <input id="filter-age-max" type="number" min="18" max="89" placeholder="89" title="Maximum age (years)" />
+                  </div>
+                </div>
 
-        <!-- Paginated Record List -->
-        <div class="record-browser">
-          <div class="record-browser-bar">
-            <div class="record-browser-title">
-              Records <span id="records-total-label" class="mono-muted">(0)</span>
+                <label class="chk-inline" title="Show only 0_clean audited records">
+                  <input id="filter-clean" type="checkbox" />
+                  <span>0_clean only</span>
+                </label>
+
+                <div class="ctrl-field ctrl-field--search">
+                  <label for="filter-q">Search</label>
+                  <input id="filter-q" type="text" placeholder="Record ID / dx…" />
+                </div>
+
+                <button id="clear-filters-btn" class="secondary-btn small-btn" type="button">Clear Filters</button>
+              </div>
+
+              <!-- Paginated Record List -->
+              <div class="record-browser">
+                <div class="record-browser-bar">
+                  <div class="record-browser-title">
+                    Records <span id="records-total-label" class="mono-muted">(0)</span>
+                  </div>
+                  <div class="pagination-controls">
+                    <button id="page-prev-btn" class="secondary-btn small-btn" type="button" disabled>‹ Prev Page</button>
+                    <span id="page-info-label" class="mono-muted">Page 1 / 1</span>
+                    <button id="page-next-btn" class="secondary-btn small-btn" type="button" disabled>Next Page ›</button>
+                  </div>
+                </div>
+                <div id="record-list-wrap" class="record-list-wrap">
+                  <table class="record-table" aria-label="Filtered ECG records">
+                    <thead>
+                      <tr>
+                        <th>Record ID</th>
+                        <th>Age</th>
+                        <th>Sex</th>
+                        <th>Decade</th>
+                        <th>Superclasses</th>
+                        <th>Quality</th>
+                      </tr>
+                    </thead>
+                    <tbody id="record-list-body">
+                      <tr><td colspan="6" class="hint-cell">Loading records…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div class="pagination-controls">
-              <button id="page-prev-btn" class="secondary-btn small-btn" type="button" disabled>‹ Prev Page</button>
-              <span id="page-info-label" class="mono-muted">Page 1 / 1</span>
-              <button id="page-next-btn" class="secondary-btn small-btn" type="button" disabled>Next Page ›</button>
-              <span class="divider-v"></span>
-              <button id="rec-prev-btn" class="secondary-btn small-btn" type="button" title="Previous record">↑ Prev</button>
-              <button id="rec-next-btn" class="secondary-btn small-btn" type="button" title="Next record">Next ↓</button>
-            </div>
-          </div>
-          <div id="record-list-wrap" class="record-list-wrap">
-            <table class="record-table" aria-label="Filtered ECG records">
-              <thead>
-                <tr>
-                  <th>Record ID</th>
-                  <th>Age</th>
-                  <th>Sex</th>
-                  <th>Decade</th>
-                  <th>Superclasses</th>
-                  <th>Quality</th>
-                </tr>
-              </thead>
-              <tbody id="record-list-body">
-                <tr><td colspan="6" class="hint-cell">Loading records…</td></tr>
-              </tbody>
-            </table>
-          </div>
+          </details>
         </div>
       </section>
 
@@ -260,6 +448,10 @@
                 <input id="preserve-coupling-chk" type="checkbox" checked />
                 <span>Preserve Coupling</span>
               </label>
+              <button id="toggle-groups-btn" class="secondary-btn small-btn" type="button"
+                title="Expand or collapse all concept groups">
+                Expand All
+              </button>
               <button id="apply-gt-btn" class="secondary-btn small-btn" type="button"
                 title="Clamp all observed ground-truth concepts from 500 Hz NeuroKit2">
                 Apply GT Concepts
@@ -409,25 +601,30 @@
         </div>
       </section>
 
-      <!-- Zenodo 7610236 Extractor Audit -->
+      <!-- Zenodo 7610236 Extractor Audit (Collapsible for calmer scan) -->
       <section class="card">
-        <div class="section-header">
-          <h2 class="cv-heading">
-            <span class="act-num">04</span> Zenodo 7610236 Concept Extractor Audit
-            <span id="zenodo-meta-label" class="meta-label"></span>
-          </h2>
-        </div>
-        <div id="zenodo-kpi-strip" class="kpi-strip"></div>
-        <div class="bench-viz-grid">
-          <div class="viz-panel">
-            <div class="pipe-panel-title">Zenodo 7610236 Overlapping Wave &amp; Interval Fidelity</div>
-            <div id="zenodo-overlap-table" class="table-scroll"></div>
+        <details class="section-drawer" id="zenodo-audit-drawer">
+          <summary class="section-drawer-summary">
+            <h2 class="cv-heading">
+              <span class="act-num">04</span> Zenodo 7610236 Concept Extractor Audit
+              <span id="zenodo-meta-label" class="meta-label"></span>
+            </h2>
+            <span class="section-drawer-hint">Click to inspect 42-concept fidelity &amp; correlations ▾</span>
+          </summary>
+          <div class="section-drawer-body">
+            <div id="zenodo-kpi-strip" class="kpi-strip"></div>
+            <div class="bench-viz-grid">
+              <div class="viz-panel">
+                <div class="pipe-panel-title">Zenodo 7610236 Overlapping Wave &amp; Interval Fidelity</div>
+                <div id="zenodo-overlap-table" class="table-scroll"></div>
+              </div>
+              <div class="viz-panel">
+                <div class="pipe-panel-title">All 42 Extracted Concepts · Coverage &amp; Age/Sex Correlations</div>
+                <div id="zenodo-sanity-table" class="table-scroll table-scroll--tall"></div>
+              </div>
+            </div>
           </div>
-          <div class="viz-panel">
-            <div class="pipe-panel-title">All 42 Extracted Concepts · Coverage &amp; Age/Sex Correlations</div>
-            <div id="zenodo-sanity-table" class="table-scroll table-scroll--tall"></div>
-          </div>
-        </div>
+        </details>
       </section>
 
       <!-- Concept–Task Relationships (Age vs. Sex) -->
@@ -566,7 +763,7 @@
 
             <!-- Branch 1: CBM -->
             <rect x="418" y="10" width="218" height="46" rx="4" fill="rgba(43,91,132,0.06)" stroke="#2b5b84" />
-            <text x="527" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#2b5b84">CBM (indep / detached / joint)</text>
+            <text x="527" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#2b5b84">CBM (indep / sequential / joint)</text>
             <text x="527" y="45" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#444444">ConceptHead → c_act ∈ ℝᴷ (scalar)</text>
 
             <!-- Branch 2: CEM -->
@@ -617,7 +814,7 @@
         </div>
       </section>
 
-      <!-- 02: CBM Variants (cbm_independent vs cbm_detached vs cbm_joint) -->
+      <!-- 02: CBM Variants (cbm_independent vs cbm_sequential vs cbm_joint) -->
       <section class="card">
         <div class="section-header">
           <h2 class="cv-heading">
@@ -668,27 +865,27 @@
             <div class="arch-eq">Stage 2 trains strictly on c_gt = b["concepts_norm"]   |   Test k=0 infers on ĉ.detach()</div>
 
             <p class="arch-copy">
-              <strong>How it works:</strong> Stage 1 optimizes <code>ConceptHead</code> identically to <code>cbm_detached</code> (sharing the exact frozen checkpoint via <code>--init-stage1-from</code>). Stage 2 completely ignores waveforms and <code>ĉ</code>, training linear <code>TaskHead</code> weights on ground-truth standardized NeuroKit2 concepts <code>c_gt → y</code>.
+              <strong>How it works:</strong> Stage 1 optimizes <code>ConceptHead</code> identically to <code>cbm_sequential</code> (sharing the exact frozen checkpoint via <code>--init-stage1-from</code>). Stage 2 completely ignores waveforms and <code>ĉ</code>, training linear <code>TaskHead</code> weights on ground-truth standardized NeuroKit2 concepts <code>c_gt → y</code>.
             </p>
             <ul class="arch-list">
-              <li><strong>Pure Ground-Truth Weights:</strong> Learns the true physiological weights expected under exact concepts, isolating encoder error (<code>k=0</code> vs. <code>k=K</code> intervention gain).</li>
-              <li><strong>Train/Test Distribution Shift:</strong> Because Stage 2 never sees Stage-1 estimation noise, un-intervened <code>k=0</code> test accuracy can drop when noisy concepts receive sharp <code>c_gt</code> weights, while full GT interventions (<code>k=K</code>) define the Oracle linear ceiling.</li>
+              <li><strong>Pure Ground-Truth Weights:</strong> Learns the true physiological weights expected under exact concepts (GT Age Ridge <code>ρ = 0.941</code> @ <code>500 Hz</code>), achieving the best Oracle GT linear head ceiling (<code>k=K</code>: <code>10.91 yr / 0.763</code>; Georgia GT-Int <code>11.58 yr / 0.703</code>).</li>
+              <li><strong>Train/Test Distribution Shift:</strong> Because Stage 2 never sees Stage-1 estimation noise, un-intervened <code>k=0</code> accuracy (<code>10.89 yr / 0.773</code>) sits slightly behind Sequential on Fold 10 while avoiding noise overfitting OOD (<code>11.67 yr</code> macro).</li>
             </ul>
           </article>
 
-          <article class="arch-card arch-card--cbm" id="arch-card-cbm_detached">
+          <article class="arch-card arch-card--cbm" id="arch-card-cbm_sequential">
             <div class="arch-card-head">
               <div>
-                <span class="arch-kicker arch-kicker--cbm">Koh et al. (2020) Sequential · Zero Leakage</span>
-                <h3 class="arch-title"><code>cbm_detached</code> (2-Stage Sequential CBM)</h3>
+                <span class="arch-kicker arch-kicker--cbm">Koh et al. (2020) Sequential · Zero Task-Gradient Leakage</span>
+                <h3 class="arch-title"><code>cbm_sequential</code> (2-Stage Sequential CBM)</h3>
               </div>
-              <button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_detached">
+              <button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_sequential">
                 Try in Workspace →
               </button>
             </div>
 
             <div class="arch-svg-wrap arch-svg-wrap--compact">
-              <svg viewBox="0 0 430 84" class="arch-svg" role="img" aria-label="cbm_detached stop-gradient diagram">
+              <svg viewBox="0 0 430 84" class="arch-svg" role="img" aria-label="cbm_sequential stop-gradient diagram">
                 <rect x="4" y="18" width="84" height="44" rx="4" fill="#fafafa" stroke="#d0d0d0" />
                 <text x="46" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="#222222">Encoder z</text>
                 <text x="46" y="52" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#666666">Stage 1</text>
@@ -720,8 +917,8 @@
               <strong>How it works:</strong> Stage 1 trains the encoder + <code>ConceptHead</code> purely on NeuroKit2 ECG concepts. Stage 2 freezes them, sets <code>c_used = c_act.detach()</code>, and fits a purely linear <code>TaskHead</code> on predicted <code>ĉ</code> (down-weighting uncertain concepts automatically).
             </p>
             <ul class="arch-list">
-              <li><strong>Zero Task-Gradient Leakage:</strong> Encoder cannot smuggle unannotated waveform cues (<code>Excess Δ = 0.00</code>).</li>
-              <li><strong>Calibration to Predicted <code>ĉ</code>:</strong> Outperforms Independent at <code>k=0</code> because Stage 2 adapts to CNN concept noise, giving decisive 1–2-concept counterfactual flips.</li>
+              <li><strong>Zero Task-Gradient Leakage:</strong> Encoder cannot smuggle unannotated waveform cues; no backprop from <code>TaskLoss</code> reaches the CNN.</li>
+              <li><strong>Calibration to Predicted <code>ĉ</code>:</strong> Outperforms Independent at <code>k=0</code> (<code>10.76 yr / 0.777</code> @ <code>500 Hz</code>) because Stage 2 adapts to CNN estimation uncertainty, giving decisive 1–2-concept counterfactual flips.</li>
             </ul>
           </article>
 
@@ -762,7 +959,7 @@
             <div class="arch-eq">L = L_task(c_used) + λ_c · L_concept(c)   (unobserved slots mask=0 still detached)</div>
 
             <p class="arch-copy">
-              <strong>How it works:</strong> Uses the exact same scalar bottleneck and linear <code>TaskHead</code> as <code>cbm_detached</code>, but optimizes concept and task losses simultaneously so task gradients flow back through <code>c_act</code> into the CNN. Random Concept Interventions (<code>p = 0.25</code>) encourage slider responsiveness during training.
+              <strong>How it works:</strong> Uses the exact same scalar bottleneck and linear <code>TaskHead</code> as <code>cbm_sequential</code>, but optimizes concept and task losses simultaneously so task gradients flow back through <code>c_act</code> into the CNN. Random Concept Interventions (<code>p = 0.25</code>) encourage slider responsiveness during training.
             </p>
             <ul class="arch-list">
               <li><strong>Higher Scalar Accuracy:</strong> Recovers Fold-10 Age MAE down to <code>7.30–7.95 yr</code> and Sex AUC up to <code>0.89–0.90</code>.</li>
@@ -848,81 +1045,172 @@
             <div>
               <h4 class="arch-subhead">Why Accuracy &amp; Interventions Behave Differently</h4>
               <ul class="arch-list">
-                <li><strong>Best Overall Accuracy + Low Leakage:</strong> Across all 27 models, <code>minimal_subset_both_cem_500hz</code> achieves the best Fold-10 Age MAE (<code>7.04 yr</code>), Sex AUROC (<code>0.9246</code>), and OOD Age MAE (<code>9.48 yr</code>) with near-zero Excess Leakage (<code>−0.037 to −0.004 yr</code>).</li>
-                <li><strong>Local Signed Weights &amp; Counterfactuals:</strong> Explorer weights <code>∂ŷ / ∂c_k</code> differentiate the exact mixing gate + <code>w_cont,k</code> at the current ECG. When <code>(c_k⁺, c_k⁻)</code> already carry strong morphology evidence, bounded concept-only counterfactuals may yield a partial shift rather than crossing hard confidence thresholds (unlike scalar <code>cbm_detached</code>).</li>
+                <li><strong>Best Overall Accuracy + Low Leakage:</strong> Across all 33 models, <code>minimal_subset_both_cem_500hz</code> achieves the best Fold-10 Age MAE (<code>7.04 yr</code>), Sex AUROC (<code>0.9246</code>), and OOD Age MAE (<code>9.48 yr</code>) with near-zero Excess Leakage (<code>−0.037 to −0.004 yr</code>).</li>
+                <li><strong>Local Signed Weights &amp; Counterfactuals:</strong> Explorer weights <code>∂ŷ / ∂c_k</code> differentiate the exact mixing gate + <code>w_cont,k</code> at the current ECG. When <code>(c_k⁺, c_k⁻)</code> already carry strong morphology evidence, bounded concept-only counterfactuals may yield a partial shift rather than crossing hard confidence thresholds (unlike scalar <code>cbm_sequential</code>).</li>
               </ul>
             </div>
           </div>
         </article>
       </section>
 
-      <!-- 04: Comparison Table & Intervention Mechanics -->
+      <!-- 04: 6-Family Architectural Comparison & Intervention Mechanics -->
       <section class="card">
         <div class="section-header">
           <h2 class="cv-heading">
-            <span class="act-num">04</span> 5-Family Architectural Comparison &amp; Intervention Mechanics
+            <span class="act-num">04</span> 6-Family Architectural Comparison &amp; Intervention Mechanics
           </h2>
+          <span class="meta-label">Matched benchmarks on <code>rich (38) · both · 500 Hz</code> (unless noted) · Fold 10 (<code>n=2,061</code>) &amp; OOD (<code>117,857</code>)</span>
         </div>
 
         <div class="table-scroll" id="arch-comparison-table">
-          <table class="data-table">
+          <table class="data-table arch-comp-table">
             <thead>
               <tr>
-                <th>Family</th>
-                <th>Bottleneck Input to TaskHead</th>
-                <th>Gradient Isolation</th>
-                <th>Intervention Sliders &amp; Auto Counterfactuals</th>
-                <th>Excess Leakage &amp; Accuracy Profile</th>
+                <th>Family &amp; Training</th>
+                <th>TaskHead Input</th>
+                <th>Gradient &amp; Leakage</th>
+                <th>Observed Benchmark (<code>rich · 500 Hz</code>)</th>
+                <th>Interventions &amp; Counterfactuals</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><code>cbm_independent</code></td>
-                <td>Scalar <code>c_gt</code> (Stage 2 train) / <code>c_act</code> (test)</td>
-                <td>Complete 2-stage isolation (<code>c_gt → y</code>)</td>
-                <td>Full causal linear steering; large <code>k=0 → k=K</code> GT boost</td>
-                <td>Oracle linear head on GT concepts; Stage-1 noise shifts <code>k=0</code></td>
+              <tr data-arch-row="cbm_independent">
+                <td>
+                  <span class="arch-fam-pill arch-fam-pill--indep">cbm_independent</span>
+                  <div class="arch-sub">2-Stage Independent (<code>c_gt → y</code>)</div>
+                </td>
+                <td>
+                  Scalar <code>c_gt</code> (train) / <code>ĉ</code> (test)
+                  <div class="arch-sub">Linear + <code>(sin θ, cos θ)</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--ok">Zero Leakage</span>
+                  <div class="arch-sub">Excess <code>Δ = +0.01 yr / +0.010</code></div>
+                </td>
+                <td>
+                  <div class="arch-metric-main"><code>10.89 yr</code> · <code>0.773 AUC</code></div>
+                  <div class="arch-metric-sub"><code>k=K</code> <code>10.91 / 0.763</code> · <code>r_c=0.876</code> · <code>ρ_GT=0.941</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--info">Exact Causal Linear</span>
+                  <div class="arch-sub">Pure GT physiological weights; flat <code>k=0→K</code> curve</div>
+                </td>
                 <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_independent">Load Best →</button></td>
               </tr>
-              <tr>
-                <td><code>cbm_detached</code></td>
-                <td>Scalar <code>c_act ∈ ℝᴷ</code> (circular <code>(sin θ, cos θ)</code>)</td>
-                <td>Strict 2-stage freeze (<code>.detach()</code>)</td>
-                <td>Full causal linear steering; clean 1–2-concept counterfactual flips</td>
-                <td>Zero leakage (<code>Δ=0</code>); highest concept <code>r</code> (<code>0.876</code>); concept-limited accuracy</td>
-                <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_detached">Load Best →</button></td>
+              <tr data-arch-row="cbm_sequential">
+                <td>
+                  <span class="arch-fam-pill arch-fam-pill--cbm">cbm_sequential</span>
+                  <div class="arch-sub">2-Stage Sequential (<code>ĉ.detach()</code>)</div>
+                </td>
+                <td>
+                  Scalar <code>ĉ.detach() ∈ ℝ⁴⁰</code>
+                  <div class="arch-sub">Linear + <code>(sin θ, cos θ)</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--ok">Zero Task Grads</span>
+                  <div class="arch-sub">Excess <code>Δ = +0.54 yr / +0.041</code></div>
+                </td>
+                <td>
+                  <div class="arch-metric-main"><code>10.76 yr</code> · <code>0.777 AUC</code></div>
+                  <div class="arch-metric-sub"><code>k=K</code> <code>11.31 / 0.736</code> · <code>r_c=0.876</code> · <code>ρ_GT=0.754</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--info">Exact Causal Linear</span>
+                  <div class="arch-sub">Noise-calibrated <code>k=0</code>; decisive 1–2-edit flips</div>
+                </td>
+                <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_sequential">Load Best →</button></td>
               </tr>
-              <tr>
-                <td><code>cbm_joint</code></td>
-                <td>Scalar <code>c_act ∈ ℝᴷ</code> (with <code>p=0.25</code> RandInt)</td>
-                <td>None (<code>L_task</code> updates encoder &amp; concept head)</td>
-                <td>Causal linear steering; responds to sliders &amp; counterfactuals</td>
-                <td>High accuracy, but strong scalar leakage (<code>Excess Δ</code> up to <code>+6.72 yr</code> on <code>minimal</code>)</td>
+              <tr data-arch-row="cbm_joint">
+                <td>
+                  <span class="arch-fam-pill arch-fam-pill--cbm">cbm_joint</span>
+                  <div class="arch-sub">1-Stage Joint + <code>RandInt 0.25</code></div>
+                </td>
+                <td>
+                  Scalar <code>ĉ ∈ ℝ⁴⁰</code> (end-to-end)
+                  <div class="arch-sub">Linear + <code>mask=0</code> detached</div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--warn">Residual Leakage</span>
+                  <div class="arch-sub">Excess <code>Δ = +3.95 yr / +0.242</code> <span class="arch-sub-inline">(<code>+6.72</code> min)</span></div>
+                </td>
+                <td>
+                  <div class="arch-metric-main"><code>7.52 yr</code> · <code>0.917 AUC</code></div>
+                  <div class="arch-metric-sub"><code>k=K</code> <code>11.48 / 0.675</code> · <code>r_c=0.675</code> · OOD <code>11.04 / 0.827</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--info">Linear + Encoded Cues</span>
+                  <div class="arch-sub">Responds to sliders; GT clamping strips leaked residuals</div>
+                </td>
                 <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cbm_joint">Load Best →</button></td>
               </tr>
-              <tr>
-                <td><code>cem</code></td>
-                <td>Mixed embeddings <code>e ∈ ℝ^(K×16)</code> + linear <code>c·w_cont</code></td>
-                <td>Structured via <code>(c⁺, c⁻)</code> + RandInt (<code>mask=0</code> detached)</td>
-                <td>Interactive gated steering + local <code>∂ŷ/∂c_k</code>; partial CF when residual dominates</td>
-                <td>Pareto best: surpasses black-box accuracy (<code>7.04 yr / 0.925 AUC</code>) with near-zero leakage</td>
+              <tr data-arch-row="cem">
+                <td>
+                  <span class="arch-fam-pill arch-fam-pill--cem">cem</span>
+                  <div class="arch-sub">1-Stage Continuous CEM + <code>RandInt</code></div>
+                </td>
+                <td>
+                  <code>e ∈ ℝ^(K×16)</code> + <code>c·w_cont</code>
+                  <div class="arch-sub">Linear over mixed concept emb.</div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--ok">Near-Zero Excess Δ</span>
+                  <div class="arch-sub">Excess <code>Δ = −0.030 yr / −0.000</code></div>
+                </td>
+                <td>
+                  <div class="arch-metric-main"><strong>Best Overall: <code>7.04 yr</code> · <code>0.925</code></strong></div>
+                  <div class="arch-metric-sub"><code>min_sub 500Hz</code> (OOD <code>9.48</code>) · <code>rich</code> <code>7.65 / 0.914</code> (<code>r_c=0.792</code>)</div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--info">Gated + Local ∂ŷ/∂c_k</span>
+                  <div class="arch-sub">Interactive continuous slopes; context embeddings may dominate CF</div>
+                </td>
                 <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="cem">Load Best →</button></td>
               </tr>
-              <tr>
-                <td><code>multitask</code></td>
-                <td>Raw CNN latent <code>z ∈ ℝ⁵¹²</code> (concepts are auxiliary)</td>
-                <td>None (shared encoder)</td>
-                <td>Not intervenable (inspects predicted concepts only)</td>
-                <td>Black-box accuracy + best OOD Sex AUROC (<code>0.8601</code> @ <code>500 Hz</code>)</td>
+              <tr data-arch-row="multitask">
+                <td>
+                  <span class="arch-fam-pill arch-fam-pill--bb">multitask</span>
+                  <div class="arch-sub">1-Stage Shared CNN + Aux Concepts</div>
+                </td>
+                <td>
+                  CNN Latent <code>z ∈ ℝ⁵¹²</code>
+                  <div class="arch-sub">2-layer GELU MLP (<code>h=128</code>)</div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--muted">No Bottleneck</span>
+                  <div class="arch-sub">Auxiliary <code>L_con</code> regularizes <code>z</code></div>
+                </td>
+                <td>
+                  <div class="arch-metric-main"><code>7.40 yr</code> · <code>0.919 AUC</code></div>
+                  <div class="arch-metric-sub"><strong>Best OOD Sex: <code>0.8601</code></strong> · <code>r_c=0.799</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--muted">Read-Only Inspection</span>
+                  <div class="arch-sub">Displays predicted concepts (no causal sliders)</div>
+                </td>
                 <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="multitask">Load Best →</button></td>
               </tr>
-              <tr>
-                <td><code>blackbox</code></td>
-                <td>Raw CNN latent <code>z ∈ ℝ⁵¹²</code> (no ConceptHead)</td>
-                <td>None (end-to-end ResNet baseline)</td>
-                <td>Not intervenable (baseline accuracy reference)</td>
-                <td>Task-only upper/reference baseline without concept explanations</td>
+              <tr data-arch-row="blackbox">
+                <td>
+                  <span class="arch-fam-pill arch-fam-pill--bb">blackbox</span>
+                  <div class="arch-sub">1-Stage Supervised ResNet-1D</div>
+                </td>
+                <td>
+                  CNN Latent <code>z ∈ ℝ⁵¹²</code>
+                  <div class="arch-sub">No <code>ConceptHead</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--muted">No Concept Sup.</span>
+                  <div class="arch-sub">Unconstrained accuracy ceiling</div>
+                </td>
+                <td>
+                  <div class="arch-metric-main"><code>7.17 yr</code> · <code>0.917 AUC</code></div>
+                  <div class="arch-metric-sub"><code>R²=0.707</code> · OOD <code>9.66 yr / 0.849</code></div>
+                </td>
+                <td>
+                  <span class="arch-badge arch-badge--muted">Baseline Only</span>
+                  <div class="arch-sub">No concept predictions or interventions</div>
+                </td>
                 <td><button type="button" class="secondary-btn small-btn arch-try-btn" data-try-family="blackbox">Load Best →</button></td>
               </tr>
             </tbody>
@@ -990,9 +1278,9 @@
             <text x="786" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#222222">Stage 2: Linear Head on c_gt (≤ 25 ep)</text>
             <text x="786" y="43" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#333333">Stop on val_gt_task_loss · Test on ĉ</text>
 
-            <!-- Row B: cbm_detached -->
+            <!-- Row B: cbm_sequential -->
             <text x="10" y="94" font-size="11" font-weight="700" fill="#2b5b84">2-Stage Sequential</text>
-            <text x="10" y="109" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">cbm_detached</text>
+            <text x="10" y="109" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#555555">cbm_sequential</text>
 
             <rect x="160" y="76" width="230" height="44" rx="4" fill="rgba(43,91,132,0.06)" stroke="#2b5b84" />
             <text x="275" y="93" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b5b84">Stage 1: Concepts Only (≤ 35 ep)</text>
@@ -1044,7 +1332,7 @@
           <div class="arch-mini-card" id="train-card-independent">
             <div class="arch-mini-title">A. 2-Stage Independent (<code>cbm_independent</code>)</div>
             <p class="arch-copy">
-              Stage 1 learns only concepts (<code>ConceptLoss</code>, optionally reused identically from <code>cbm_detached</code> via <code>--init-stage1-from</code>).
+              Stage 1 learns only concepts (<code>ConceptLoss</code>, optionally reused identically from <code>cbm_sequential</code> via <code>--init-stage1-from</code>).
             </p>
             <p class="arch-copy">
               Stage 2 ignores <code>ĉ</code> completely and trains linear <code>TaskHead</code> weights on ground-truth standardized <code>c_gt = b["concepts_norm"] * mask</code> (early-stopping on <code>val_gt_task_loss</code>), revealing the pure GT concept ceiling vs. Stage-1 noise shift.
@@ -1052,7 +1340,7 @@
           </div>
 
           <div class="arch-mini-card" id="train-card-sequential">
-            <div class="arch-mini-title">B. 2-Stage Sequential (<code>cbm_detached</code>)</div>
+            <div class="arch-mini-title">B. 2-Stage Sequential (<code>cbm_sequential</code>)</div>
             <p class="arch-copy">
               Stage 1 optimizes only <code>ConceptLoss</code> on encoder + <code>ConceptHead</code> (<code>≤ 35</code> epochs, Cosine LR <code>1e-3 → 1e-5</code>, checkpointed on lowest <code>val_concept_loss</code>).
             </p>

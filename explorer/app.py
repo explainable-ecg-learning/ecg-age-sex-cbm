@@ -86,7 +86,14 @@ DATASET_META: Dict[str, Tuple[str, bool]] = {
 DATASET_ORDER: Tuple[str, ...] = tuple(DATASET_META.keys())
 
 CONCEPT_SET_RANK = {"rich": 0, "minimal_subset": 1, "minimal": 2}
-MODEL_TYPE_RANK = {"cbm_independent": 0, "cbm_detached": 1, "cem": 2, "cbm_joint": 3, "multitask": 4, "blackbox": 5}
+MODEL_TYPE_RANK = {"cbm_independent": 0, "cbm_sequential": 1, "cem": 2, "cbm_joint": 3, "multitask": 4, "blackbox": 5}
+_LEGACY_MODEL_ALIASES = {"cbm_detached": "cbm_sequential"}
+
+
+def _canon_model_type(mtype: Optional[str]) -> Optional[str]:
+    if mtype is None:
+        return None
+    return _LEGACY_MODEL_ALIASES.get(str(mtype), str(mtype))
 TASK_RANK = {"both": 0, "age": 1, "sex": 2}
 
 MAX_MODEL_CACHE = max(1, int(os.environ.get("ECG_MODEL_CACHE_SIZE", "8")))
@@ -377,7 +384,7 @@ def _read_model_metadata(rdir: Path) -> Dict[str, Any]:
     if yaml is not None and cfg_path.exists():
         cfg = yaml.safe_load(cfg_path.read_text()) or {}
         concept_set = str(cfg.get("concepts", {}).get("concept_set", "rich"))
-        model_type = str(cfg.get("model", {}).get("type", "cbm_detached"))
+        model_type = str(_canon_model_type(cfg.get("model", {}).get("type", "cbm_sequential")))
         task = str(cfg.get("training", {}).get("task", "both"))
         age_bins = bool(cfg.get("training", {}).get("age_bins", True) and task in {"age", "both"})
         input_sr = int(cfg.get("model", {}).get("input_sr", cfg.get("data", {}).get("sampling_rate", 100)))
@@ -397,7 +404,7 @@ def _read_model_metadata(rdir: Path) -> Dict[str, Any]:
         return {
             "run_name": rdir.name,
             "concept_set": str(hist.get("concept_set", "rich")),
-            "model_type": str(hist.get("model_type", "cbm_detached")),
+            "model_type": str(_canon_model_type(hist.get("model_type", "cbm_sequential"))),
             "input_sr": int(hist.get("input_sr", 100)),
             "task": task,
             "age_bins": bool(hist.get("age_bins", True) and task in {"age", "both"}),
@@ -408,7 +415,7 @@ def _read_model_metadata(rdir: Path) -> Dict[str, Any]:
     return {
         "run_name": rdir.name,
         "concept_set": str(ckpt.get("concept_set", "rich")),
-        "model_type": str(ckpt.get("model_type", "cbm_detached")),
+        "model_type": str(_canon_model_type(ckpt.get("model_type", "cbm_sequential"))),
         "input_sr": int(ckpt.get("input_sr", 100)),
         "task": task,
         "age_bins": bool(ckpt.get("age_bins", True) and task in {"age", "both"}),
@@ -474,7 +481,7 @@ def compute_best_models(
                     "task": pick["task"],
                     "metric_summary": f"{pick['concept_set']} · {pick['model_type']} ({pick.get('input_sr', 100)}Hz)",
                     "detail": "Selected from available checkpoints (no summary.json entry).",
-                    "is_interpretable": pick["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"},
+                    "is_interpretable": pick["model_type"] in {"cbm_independent", "cbm_sequential", "cbm_joint", "cem"},
                 }
             )
         return fallback
@@ -553,7 +560,7 @@ def compute_best_models(
             "task": m["task"],
             "metric_summary": metric_summary,
             "detail": detail,
-            "is_interpretable": m["model_type"] in {"cbm_independent", "cbm_detached", "cbm_joint", "cem"},
+            "is_interpretable": m["model_type"] in {"cbm_independent", "cbm_sequential", "cbm_joint", "cem"},
         }
 
     all_runs = list(runs_by_name.values())
@@ -638,18 +645,18 @@ def compute_best_models(
                 )
             )
 
-        cbm_det_both = [r for r in both_runs if r.get("model_type") == "cbm_detached"]
-        if cbm_det_both:
-            best_det = min(cbm_det_both, key=_both_score)
+        cbm_seq_both = [r for r in both_runs if r.get("model_type") == "cbm_sequential"]
+        if cbm_seq_both:
+            best_seq = min(cbm_seq_both, key=_both_score)
             out.append(
                 _make_entry(
                     "both_faithful_cbm",
                     "both",
                     "Best Sequential CBM",
                     "2-Stage Frozen",
-                    best_det,
-                    f"MAE {_fmt(_age_mae(best_det), '.2f')} yr · AUC {_fmt(_sex_auc(best_det), '.4f')}",
-                    f"Concept r={_fmt(_con_r(best_det), '.3f')} · 2-stage linear bottleneck",
+                    best_seq,
+                    f"MAE {_fmt(_age_mae(best_seq), '.2f')} yr · AUC {_fmt(_sex_auc(best_seq), '.4f')}",
+                    f"Concept r={_fmt(_con_r(best_seq), '.3f')} · 2-stage linear bottleneck",
                 )
             )
 
@@ -688,7 +695,7 @@ def compute_best_models(
     for mtype, eid, title, badge in (
         ("blackbox", "age_dedicated_blackbox", "Dedicated Age Black-Box", "Single-Task"),
         ("cem", "age_dedicated_cem", "Dedicated Age CEM", "Single-Task CEM"),
-        ("cbm_detached", "age_dedicated_cbm", "Dedicated Age CBM", "Faithful CBM"),
+        ("cbm_sequential", "age_dedicated_cbm", "Dedicated Age CBM", "Faithful CBM"),
     ):
         cands = [r for r in age_only if r.get("model_type") == mtype]
         if cands:
@@ -735,7 +742,7 @@ def compute_best_models(
                 v_id if (v_id := _sex_auc(r)) is not None else -1.0,
             ),
         ),
-        ("cbm_detached", "sex_dedicated_cbm", "Dedicated Sex CBM", "Faithful CBM", lambda r: v if (v := _sex_auc(r)) is not None else -1.0),
+        ("cbm_sequential", "sex_dedicated_cbm", "Dedicated Sex CBM", "Faithful CBM", lambda r: v if (v := _sex_auc(r)) is not None else -1.0),
     ):
         cands = [r for r in sex_only if r.get("model_type") == mtype]
         if cands:
@@ -780,7 +787,8 @@ def _resolve_model_entry(
     if concept_set:
         filtered = [m for m in filtered if m["concept_set"] == concept_set]
     if model_type:
-        filtered = [m for m in filtered if m["model_type"] == model_type]
+        m_canon = _canon_model_type(model_type)
+        filtered = [m for m in filtered if m["model_type"] == m_canon]
 
     if not filtered:
         raise HTTPException(
@@ -824,7 +832,7 @@ def _extract_concept_weights(
     age_w: List[Optional[float]] = [None] * K
     sex_w: List[Optional[float]] = [None] * K
 
-    if model.model_type in {"cbm_independent", "cbm_detached", "cbm_joint"}:
+    if model.model_type in {"cbm_independent", "cbm_sequential", "cbm_joint"}:
         c_vec = (
             c_act_override
             if c_act_override is not None
@@ -1163,7 +1171,8 @@ class _PrecalcStore:
         if concept_set:
             filtered = [m for m in filtered if m["concept_set"] == concept_set]
         if model_type:
-            filtered = [m for m in filtered if m["model_type"] == model_type]
+            m_canon = _canon_model_type(model_type)
+            filtered = [m for m in filtered if m["model_type"] == m_canon]
         if not filtered:
             raise HTTPException(
                 status_code=404,

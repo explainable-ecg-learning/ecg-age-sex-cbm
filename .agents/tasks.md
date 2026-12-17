@@ -1,6 +1,6 @@
 # Tasks: 12-Lead ECG Age & Sex Concept Bottleneck Models (ECG-AgeSex-CBM)
 
-- **Spec**: [`spec.md`](spec.md) (`v0.9`)
+- **Spec**: [`spec.md`](spec.md) (`v0.9.2`)
 - **Evidence**: [`evidence.md`](evidence.md)
 - **Updated**: `2026-12-17`
 
@@ -33,6 +33,8 @@
 | `T23` | Predefined counterfactual steering (Explorer & API) | `done` | `T22` |
 | `T24` | Precalculated Explorer store, sharded Vercel & zero-PyTorch Docker | `done` | `T23` |
 | `T25` | Independent CBM (`cbm_independent`) training, 6-run suite & Explorer comparison | `done` | `T24` |
+| `T26` | Rename `cbm_detached` → `cbm_sequential` & upgrade Section `04` table | `done` | `T25` |
+| `T27` | Explorer Overview landing tab & progressive-disclosure declutter | `done` | `T26` |
 
 ---
 
@@ -210,6 +212,20 @@
 - **Files**: `src/models/cbm.py`, `src/train.py`, `src/evaluate.py`, `src/eval_ood.py`, `src/concept_relationships.py`, `src/visualize.py`, `experiments/run_all.sh`, `experiments/run_500hz.sh`, `experiments/collect_results.py`, `explorer/app.py`, `explorer/build_vercel.py`, `explorer/index.html`, `explorer/static/styles.css`, `explorer/static/main.js`, `explorer/precalc/`, `explorer/vercel/`, `tests/test_models.py`, `tests/test_explorer.py`, `README.md`
 - **Done when**: `cbm_independent` (Stage 2 trained on ground-truth normalized concepts `b["concepts_norm"]`, with `--init-stage1-from` checkpoint reuse from matched `cbm_detached` runs) is implemented and unit-tested; all `6` matched runs (`rich_both`, `minimal_subset_both`, `minimal_both`, `rich_age`, `rich_sex`, `rich_both_500hz`) train and evaluate on PTB-XL Fold 10 + full OOD (`117,857` records); `collect_results.py` (`33` runs, Table 10), `concept_relationships.py`, and `visualize.py` update cleanly; Explorer (`app.py`, `--reuse-precalc` builder, UI Sections `00`–`05` + Workspace banner, `explorer/precalc/` `< 15 MB`, `explorer/vercel/` `< 50 MB`) passes live/precalc/static parity; full `unittest` suite, `py_compile`, `bash -n`, Docker Compose checks, `test ! -e pyproject.toml`, and doc sync pass.
 - **Run**: `.venv/bin/python explorer/build_vercel.py --cache-dir data/cache/full --cache-dir-500hz data/cache/full_500hz --runs-dir runs/full --out-dir explorer/vercel --precalc-dir explorer/precalc --reuse-precalc explorer/precalc && (cd explorer && python3 build_vercel_from_precalc.py --precalc-dir precalc --out-dir vercel) && .venv/bin/python -m unittest discover -s tests -v`
+
+## T26: Rename `cbm_detached` → `cbm_sequential` & upgrade Section `04` table
+- **Status**: `done`
+- **Depends on**: `T25`
+- **Files**: `src/models/cbm.py`, `src/train.py`, `src/evaluate.py`, `src/eval_ood.py`, `src/concept_relationships.py`, `src/visualize.py`, `configs/*.yaml`, `experiments/run_all.sh`, `experiments/run_500hz.sh`, `experiments/collect_results.py`, `explorer/app.py`, `explorer/index.html`, `explorer/static/styles.css`, `explorer/static/main.js`, `explorer/precalc/`, `explorer/vercel/`, `assets/`, `tests/`, `README.md`
+- **Done when**: Canonical model identifier `cbm_detached` is renamed to `cbm_sequential` across code, configs, orchestrators, Collector, Visualizer, Explorer, tests, and docs with legacy `"cbm_detached"` alias normalization (`normalize_model_type`); existing full and smoke checkpoints/JSONs are migrated in-place without retraining; `collect_results.py`, `concept_relationships.py`, and `visualize.py` regenerate cleanly; Explorer Section `04` displays the upgraded **6-Family Architectural Comparison & Intervention Mechanics** table (`33`-run metrics, badges, active-row highlight); `explorer/precalc/` & `explorer/vercel/` rebuild cleanly with `--reuse-precalc`; full `unittest` suite, `py_compile`, `bash -n`, Docker Compose configs, `test ! -e pyproject.toml`, and `README.md` sync pass.
+- **Run**: `.venv/bin/python experiments/collect_results.py --runs-dir runs/full --out-dir experiments/results --cache-dir data/cache/full && .venv/bin/python -m src.concept_relationships --cache-dir data/cache/full --runs-dir runs/full --out-dir experiments/results && .venv/bin/python -m src.visualize --runs-dir runs/full --summary experiments/results/summary.json --out-dir assets --cache-dir data/cache/full --relationships experiments/results/concept_task_relationships.json && .venv/bin/python explorer/build_vercel.py --cache-dir data/cache/full --cache-dir-500hz data/cache/full_500hz --runs-dir runs/full --out-dir explorer/vercel --precalc-dir explorer/precalc --reuse-precalc explorer/precalc && (cd explorer && python3 build_vercel_from_precalc.py --precalc-dir precalc --out-dir vercel) && .venv/bin/python -m unittest discover -s tests -v`
+
+## T27: Explorer Overview landing tab & progressive-disclosure declutter
+- **Status**: `done`
+- **Depends on**: `T26`
+- **Files**: `explorer/index.html`, `explorer/static/styles.css`, `explorer/static/main.js`, `explorer/vercel/`, `tests/test_explorer.py`, `README.md`
+- **Done when**: Explorer defaults to a calm **Overview** tab (`#tab-overview`) highlighting **What You Can Do** (4 clickable workflow launchers) and **Main Study Findings** (4 metric-backed takeaway cards with deep-link actions); Workspace declutters controls via collapsed `<details>` drawers (`#best-models-drawer`, `#record-browser-drawer`), slim 1-line `#active-arch-banner`, smart default concept-group collapsing (`1`, `2`, `3`, `7` collapsed on initial `rich` load; auto-expand on pin/CF; `#toggle-groups-btn`), and collapsed `#zenodo-audit-drawer` in Benchmarks; `explorer/vercel/` unpacks cleanly (`< 50 MB`, byte-identical CSS/JS); full `unittest` suite, `py_compile`, Docker Compose checks, `test ! -e pyproject.toml`, and `README.md` sync pass.
+- **Run**: `(cd explorer && python3 build_vercel_from_precalc.py --precalc-dir precalc --out-dir vercel) && cmp -s explorer/static/main.js explorer/vercel/static/main.js && cmp -s explorer/static/styles.css explorer/vercel/static/styles.css && .venv/bin/python -m unittest discover -s tests -v`
 
 ---
 

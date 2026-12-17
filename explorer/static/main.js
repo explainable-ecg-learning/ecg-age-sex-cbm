@@ -72,8 +72,16 @@ const CLINICAL_4X3_LAYOUT = [
   ["III", "AVF", "V3", "V6"],
 ];
 
+const DEFAULT_COLLAPSED_RICH_GROUPS = [
+  "1_wave_presence",
+  "1_interval_presence",
+  "2_wave_durations",
+  "3_intervals",
+  "7_rhythm_hrv",
+];
+
 const state = {
-  activeTab: "workspace",
+  activeTab: "overview",
   datasets: [],
   models: [],
   bestModels: [],
@@ -104,7 +112,8 @@ const state = {
   useGtAll: false,
   appliedRaw: null,   // { conceptName: number }
   appliedMask: null,  // { conceptName: number }
-  collapsedGroups: new Set(),
+  collapsedGroups: new Set(DEFAULT_COLLAPSED_RICH_GROUPS),
+  groupsInitialized: false,
   conceptsRenderKey: "",
 
   activeCfPreset: null,
@@ -1264,6 +1273,10 @@ async function init() {
       await selectRecord(state.recordsPage[0].idx);
     }
 
+    const reqTab = URL_PARAMS.get("tab");
+    if (reqTab && ["overview", "workspace", "benchmarks", "architecture"].includes(reqTab)) {
+      switchTab(reqTab);
+    }
     await loadBenchmarks();
   } catch (err) {
     const badge = document.getElementById("mode-badge");
@@ -1272,28 +1285,49 @@ async function init() {
   }
 }
 
-function switchTab(target, focusFamily = null) {
+function switchTab(target, focusFamily = null, scrollTargetId = null) {
   state.activeTab = target;
   document.querySelectorAll(".nav-tab").forEach(b => {
     const active = b.dataset.tab === target;
     b.classList.toggle("active", active);
     b.setAttribute("aria-selected", String(active));
   });
+  const ov = document.getElementById("tab-overview");
   const ws = document.getElementById("tab-workspace");
   const bm = document.getElementById("tab-benchmarks");
   const ar = document.getElementById("tab-architecture");
+  if (ov) ov.style.display = target === "overview" ? "" : "none";
   if (ws) ws.style.display = target === "workspace" ? "" : "none";
   if (bm) bm.style.display = target === "benchmarks" ? "" : "none";
   if (ar) ar.style.display = target === "architecture" ? "" : "none";
 
   if (target === "benchmarks" && state.benchmarks) {
-    renderBenchmarksTab();
+    requestAnimationFrame(() => {
+      renderBenchmarksTab();
+      if (scrollTargetId) {
+        document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
   } else if (target === "workspace" && state.currentRecord) {
-    renderEcgViewer();
-    renderPredictionCard();
+    requestAnimationFrame(() => {
+      renderEcgViewer();
+      renderPredictionCard();
+      if (scrollTargetId) {
+        document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
   } else if (target === "architecture") {
     const fam = focusFamily || (state.models.find(m => m.run_name === state.runName)?.model_type) || "cem";
-    highlightArchCard(fam, Boolean(focusFamily));
+    highlightArchCard(fam, Boolean(focusFamily) && !scrollTargetId);
+    if (scrollTargetId) {
+      requestAnimationFrame(() => {
+        document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  } else if (scrollTargetId) {
+    requestAnimationFrame(() => {
+      document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 }
 
@@ -1363,7 +1397,7 @@ function populateModelSelect() {
   const preferred =
     (preferredBest && state.models.find(m => m.run_name === preferredBest.run_name)) ||
     state.models.find(m => m.concept_set === "rich" && m.task === "both" && m.model_type === "cem") ||
-    state.models.find(m => m.concept_set === "rich" && m.task === "both" && m.model_type === "cbm_detached") ||
+    state.models.find(m => m.concept_set === "rich" && m.task === "both" && m.model_type === "cbm_sequential") ||
     state.models.find(m => m.concept_set === "rich" && m.task === "both" && m.model_type === "cbm_independent") ||
     state.models.find(m => m.task === "both") ||
     state.models[0];
@@ -1377,7 +1411,7 @@ function populateModelSelect() {
 
 function _modelToneClass(modelType, prefix) {
   if (modelType === "cem") return `${prefix}--cem`;
-  if (modelType === "cbm_independent" || modelType === "cbm_detached" || modelType === "cbm_joint") return `${prefix}--cbm`;
+  if (modelType === "cbm_independent" || modelType === "cbm_sequential" || modelType === "cbm_joint") return `${prefix}--cbm`;
   return `${prefix}--bb`;
 }
 
@@ -1456,13 +1490,13 @@ const ARCH_FAMILY_META = {
     flow: (k, sr) => `${sr} Hz mV → ResNet-1D → ConceptHead (${k}) || Frozen ← Stage 2 TaskHead trained strictly on GT c_gt`,
     summary: "Koh et al. (2020) Independent CBM: Stage 1 learns ConceptHead only; Stage 2 trains linear TaskHead directly on ground-truth standardized concepts (c_gt → y) without seeing predicted concept noise.",
   },
-  cbm_detached: {
+  cbm_sequential: {
     label: "2-Stage Sequential CBM",
     tone: "cbm",
     trainGroup: "sequential",
     trainBadge: "2-Stage Sequential: 35 ep Concept → Freeze → 25 ep Linear on ĉ.detach()",
     flow: (k, sr) => `${sr} Hz mV → ResNet-1D (512d) → ConceptHead (${k}) → .detach() → Linear TaskHead`,
-    summary: "Koh et al. (2020) Sequential CBM: Stage 1 trains concepts only (val_concept_loss), Stage 2 freezes the encoder in .eval() and fits linear task weights on detached predicted concepts ĉ (zero leakage, decisive 1–2-concept counterfactuals).",
+    summary: "Koh et al. (2020) Sequential CBM: Stage 1 trains concepts only (val_concept_loss), Stage 2 freezes the encoder in .eval() and fits linear task weights on detached predicted concepts ĉ (zero task-gradient leakage, decisive 1–2-concept counterfactuals).",
   },
   cbm_joint: {
     label: "Joint End-to-End CBM",
@@ -1470,7 +1504,7 @@ const ARCH_FAMILY_META = {
     trainGroup: "joint",
     trainBadge: "1-Stage Joint: 50 ep · λ_c 1.0→0.5 · RandInt 0.25",
     flow: (k, sr) => `${sr} Hz mV → ResNet-1D (512d) → ConceptHead (${k}, RandInt p=0.25) → Linear TaskHead`,
-    summary: "End-to-end linear bottleneck: jointly minimizes L_task + λ_c(t)·L_concept with RandInt (p=0.25) and unobserved-slot .detach(); higher accuracy than cbm_detached but task gradients can leak cues through residuals.",
+    summary: "End-to-end linear bottleneck: jointly minimizes L_task + λ_c(t)·L_concept with RandInt (p=0.25) and unobserved-slot .detach(); higher accuracy than cbm_sequential but task gradients can leak cues through residuals.",
   },
   cem: {
     label: "Continuous CEM (Pareto Best)",
@@ -1499,9 +1533,12 @@ const ARCH_FAMILY_META = {
 };
 
 function highlightArchCard(family, doScroll = false) {
-  ["cbm_independent", "cbm_detached", "cbm_joint", "cem", "multitask", "blackbox"].forEach(f => {
+  ["cbm_independent", "cbm_sequential", "cbm_joint", "cem", "multitask", "blackbox"].forEach(f => {
     const el = document.getElementById(`arch-card-${f}`);
     if (el) el.classList.toggle("arch-card--highlight", f === family);
+  });
+  document.querySelectorAll("#arch-comparison-table tbody tr[data-arch-row]").forEach(tr => {
+    tr.classList.toggle("arch-row--highlight", tr.dataset.archRow === family);
   });
   const tgroup = ARCH_FAMILY_META[family]?.trainGroup || "";
   ["independent", "sequential", "joint", "baseline"].forEach(tg => {
@@ -1532,16 +1569,17 @@ function renderActiveArchBanner(model) {
   const csCount = model.concept_set === "rich" ? 38 : 12;
   const sr = model.input_sr || 100;
   const toneCls = meta.tone === "cbm" ? " arch-inline-banner--cbm" : (meta.tone === "cem" ? " arch-inline-banner--cem" : "");
+  const flowStr = meta.flow(csCount, sr);
   banner.className = `arch-inline-banner${toneCls}`;
   banner.style.display = "";
+  banner.title = `${flowStr} — ${meta.summary}`;
   banner.innerHTML = `
     <div class="arch-inline-main">
       <div class="arch-inline-top">
         <span class="arch-inline-badge">${escapeHtml(meta.label)}</span>
         <span class="arch-inline-train">${escapeHtml(meta.trainBadge)}</span>
-        <span class="arch-inline-flow">${escapeHtml(meta.flow(csCount, sr))}</span>
+        <span class="arch-inline-flow">${escapeHtml(csCount)} concepts · ${escapeHtml(sr)} Hz · hover for data flow</span>
       </div>
-      <div class="arch-inline-desc">${escapeHtml(meta.summary)}</div>
     </div>
     <button type="button" class="secondary-btn small-btn arch-inline-link" id="arch-banner-more-btn">
       Architecture &amp; Training →
@@ -1607,6 +1645,7 @@ async function loadRecordsPage() {
 function renderRecordTable() {
   const tbody = document.getElementById("record-list-body");
   const totalLbl = document.getElementById("records-total-label");
+  const drawerTotalLbl = document.getElementById("records-drawer-count");
   const pageLbl = document.getElementById("page-info-label");
   const prevPageBtn = document.getElementById("page-prev-btn");
   const nextPageBtn = document.getElementById("page-next-btn");
@@ -1615,6 +1654,7 @@ function renderRecordTable() {
   const curPage = Math.floor(state.pageOffset / PAGE_SIZE) + 1;
 
   if (totalLbl) totalLbl.textContent = `(${state.totalRecords.toLocaleString()} matches)`;
+  if (drawerTotalLbl) drawerTotalLbl.textContent = `(${state.totalRecords.toLocaleString()} records)`;
   if (pageLbl) pageLbl.textContent = `Page ${curPage} / ${nPages}`;
   if (prevPageBtn) prevPageBtn.disabled = state.pageOffset <= 0;
   if (nextPageBtn) nextPageBtn.disabled = state.pageOffset + PAGE_SIZE >= state.totalRecords;
@@ -2316,7 +2356,7 @@ function renderCounterfactualBar() {
     return;
   }
 
-  const isIntervenable = base.model_type === "cbm_independent" || base.model_type === "cbm_detached" || base.model_type === "cbm_joint" || base.model_type === "cem";
+  const isIntervenable = base.model_type === "cbm_independent" || base.model_type === "cbm_sequential" || base.model_type === "cbm_joint" || base.model_type === "cem";
   const hasAge = base.task === "age" || base.task === "both";
   const hasSex = base.task === "sex" || base.task === "both";
   if (keepWrap) keepWrap.style.display = (hasAge && hasSex) ? "" : "none";
@@ -2394,7 +2434,7 @@ function renderConceptsPanel() {
   const cur = state.currentInfer;
   if (!cur || !container) return;
 
-  const isIntervenable = cur.model_type === "cbm_independent" || cur.model_type === "cbm_detached" || cur.model_type === "cbm_joint" || cur.model_type === "cem";
+  const isIntervenable = cur.model_type === "cbm_independent" || cur.model_type === "cbm_sequential" || cur.model_type === "cbm_joint" || cur.model_type === "cem";
   const nOverrides = Object.keys(state.overrides).length;
   if (resetBtn) resetBtn.disabled = nOverrides === 0 && !state.useGtAll;
   if (applyGtBtn) applyGtBtn.disabled = !isIntervenable || !cur.concepts?.length;
@@ -2402,7 +2442,7 @@ function renderConceptsPanel() {
   if (noteEl) {
     if (!cur.concepts?.length) {
       noteEl.className = "intervention-note warn-note";
-      noteEl.innerHTML = `<strong>${escapeHtml(cur.model_type)}</strong> does not expose a concept bottleneck. Switch to <code>cbm_independent</code>, <code>cbm_detached</code>, <code>cbm_joint</code>, or <code>cem</code> to inspect concepts and intervene.`;
+      noteEl.innerHTML = `<strong>${escapeHtml(cur.model_type)}</strong> does not expose a concept bottleneck. Switch to <code>cbm_independent</code>, <code>cbm_sequential</code>, <code>cbm_joint</code>, or <code>cem</code> to inspect concepts and intervene.`;
     } else if (!isIntervenable) {
       noteEl.className = "intervention-note warn-note";
       noteEl.innerHTML = `<strong>${escapeHtml(cur.model_type)}</strong> predicts concepts as an auxiliary task only (task head reads raw latent <code>z</code>, not concepts), so sliders are read-only.`;
@@ -2420,6 +2460,38 @@ function renderConceptsPanel() {
     return;
   }
 
+  // Group concepts cleanly preserving order
+  const groups = new Map();
+  cur.concepts.forEach(c => {
+    const gKey = c.group || "other";
+    if (!groups.has(gKey)) groups.set(gKey, []);
+    groups.get(gKey).push(c);
+  });
+
+  // Reset smart default group expansion whenever concept_set changes
+  if (state._lastConceptSet !== cur.concept_set) {
+    state._lastConceptSet = cur.concept_set;
+    if (cur.concepts.length <= 16) {
+      state.collapsedGroups = new Set();
+    } else {
+      state.collapsedGroups = new Set(DEFAULT_COLLAPSED_RICH_GROUPS.filter(g => groups.has(g)));
+    }
+  }
+  // Always expand any group containing an active pin/override or counterfactual edit
+  cur.concepts.forEach(c => {
+    if (Object.prototype.hasOwnProperty.call(state.overrides, c.name)) {
+      state.collapsedGroups.delete(c.group || "other");
+    }
+  });
+
+  const toggleGroupsBtn = document.getElementById("toggle-groups-btn");
+  if (toggleGroupsBtn) {
+    const allCollapsed = groups.size > 0 && [...groups.keys()].every(gk => state.collapsedGroups.has(gk));
+    const anyCollapsed = [...groups.keys()].some(gk => state.collapsedGroups.has(gk));
+    toggleGroupsBtn.textContent = anyCollapsed ? "Expand All" : "Collapse All";
+    toggleGroupsBtn.title = allCollapsed ? "Expand all concept groups" : "Collapse or expand all concept groups";
+  }
+
   const renderKey = `${cur.run_name}|${state.dataset}|${state.selectedIdx}|${isIntervenable}|${[...state.collapsedGroups].sort().join(",")}|${cur.concepts.length}`;
   if (state.conceptsRenderKey === renderKey) {
     const rowByName = new Map();
@@ -2432,14 +2504,6 @@ function renderConceptsPanel() {
       return;
     }
   }
-
-  // Group concepts cleanly preserving order
-  const groups = new Map();
-  cur.concepts.forEach(c => {
-    const gKey = c.group || "other";
-    if (!groups.has(gKey)) groups.set(gKey, []);
-    groups.get(gKey).push(c);
-  });
 
   container.innerHTML = "";
   groups.forEach((items, gKey) => {
@@ -3005,7 +3069,7 @@ function renderBenchInterventionChart(selectedRun, allRuns) {
   g.append("text").attr("x", iW / 2).attr("y", iH + 29).attr("text-anchor", "middle")
     .attr("fill", "#767676").attr("font-size", 10).text("Fraction of Concepts Intervened (GT)");
 
-  const colors = { cbm_independent: "#0e8a9c", cbm_detached: "#2b5b84", cbm_joint: "#2d7a56", cem: "#b83b2a" };
+  const colors = { cbm_independent: "#0e8a9c", cbm_sequential: "#2b5b84", cbm_joint: "#2d7a56", cem: "#b83b2a" };
   let ly = 8;
   validRuns.forEach((r, idx) => {
     const col = colors[r.model_type] || ["#0e8a9c", "#2b5b84", "#2d7a56", "#b83b2a"][idx % 4];
@@ -3951,6 +4015,15 @@ function setupEventListeners() {
     }
   });
 
+  document.getElementById("toggle-groups-btn")?.addEventListener("click", () => {
+    const concepts = state.currentInfer?.concepts || [];
+    const groupKeys = [...new Set(concepts.map(c => c.group || "other"))];
+    const anyCollapsed = groupKeys.some(g => state.collapsedGroups.has(g));
+    state.groupsInitialized = true;
+    state.collapsedGroups = anyCollapsed ? new Set() : new Set(groupKeys);
+    renderConceptsPanel();
+  });
+
   document.getElementById("apply-gt-btn")?.addEventListener("click", () => {
     state.useGtAll = true;
     state.overrides = {};
@@ -3977,6 +4050,44 @@ function setupEventListeners() {
   document.getElementById("cf-keep-other-chk")?.addEventListener("change", e => {
     state.cfKeepOtherTask = e.target.checked;
     if (state.activeCfPreset) applyCounterfactualPreset(state.activeCfPreset);
+  });
+
+  // Overview quick-navigation & workflow launcher buttons
+  document.querySelectorAll("[data-overview-action]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const action = btn.dataset.overviewAction;
+      if (action === "overview") {
+        switchTab("overview");
+      } else if (action === "workspace") {
+        switchTab("workspace");
+      } else if (action === "benchmarks") {
+        switchTab("benchmarks");
+      } else if (action === "ood-bench") {
+        switchTab("benchmarks", null, "benchmarks-ood-table");
+      } else if (action === "biology") {
+        switchTab("benchmarks", null, "relationships-section");
+      } else if (action === "arch-table") {
+        switchTab("architecture", null, "arch-comparison-table");
+      } else if (action === "arch-cbm") {
+        switchTab("architecture", "cbm_independent", "arch-card-cbm_independent");
+      } else if (action === "try-sequential" || action === "try-cf") {
+        const pick = _pickBestRunForFamily("cbm_sequential");
+        switchTab("workspace", null, action === "try-cf" ? "concepts-card" : null);
+        if (pick && state.runName !== pick.run_name) {
+          await selectModelRun(pick.run_name);
+        }
+        if (action === "try-cf") {
+          await applyCounterfactualPreset("flip_sex");
+        }
+      } else if (action === "try-best-cem") {
+        const bestCem = (state.bestModels || []).find(b => b.id === "both_cem" || b.model_type === "cem")
+          || _pickBestRunForFamily("cem");
+        switchTab("workspace");
+        if (bestCem && state.runName !== bestCem.run_name) {
+          await selectModelRun(bestCem.run_name);
+        }
+      }
+    });
   });
 
   // Architecture guide buttons & masthead family pills
