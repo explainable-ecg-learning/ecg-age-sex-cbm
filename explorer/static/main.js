@@ -2801,6 +2801,7 @@ function renderBenchmarksTab() {
   renderBenchRunCharts(b.summary);
   renderZenodoAudit(b.zenodo_audit);
   renderConceptRelationships(b.concept_relationships);
+  renderFiguresGallery(Array.isArray(b.figures) && b.figures.length ? b.figures : DEFAULT_PUBLICATION_FIGURES);
 }
 
 function renderBenchmarksBestModels() {
@@ -4184,6 +4185,12 @@ function setupEventListeners() {
     }
   });
 
+  document.getElementById("figure-lightbox-close")?.addEventListener("click", closeFigureLightbox);
+  document.getElementById("figure-lightbox-backdrop")?.addEventListener("click", closeFigureLightbox);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeFigureLightbox();
+  });
+
   let _resizeDeb = null;
   window.addEventListener("resize", () => {
     clearTimeout(_resizeDeb);
@@ -4197,6 +4204,83 @@ function setupEventListeners() {
       }
     }, 150);
   });
+}
+
+const DEFAULT_PUBLICATION_FIGURES = [
+  { filename: "cohort_demographics_overview.png", url: "assets/cohort_demographics_overview.png", title: "Cohort Demographics Overview (138,338 ECGs)", category: "Cohorts & Splits", caption: "Age distributions, sex balance, and 0_clean quality stratification across PTB-XL (Folds 1–10) and zero-shot OOD cohorts (Georgia, Chapman-Shaoxing, CODE-15%)." },
+  { filename: "benchmark_ptbxl.png", url: "assets/benchmark_ptbxl.png", title: "PTB-XL Fold-10 Benchmark (Age MAE & Sex AUROC)", category: "Benchmarks", caption: "Fold-10 ECG-Age MAE and Sex AUROC across minimal (12), minimal_subset (12), and rich (38) concept bottlenecks and all 6 model families." },
+  { filename: "pareto_interpretability_vs_accuracy.png", url: "assets/pareto_interpretability_vs_accuracy.png", title: "Interpretability vs. Accuracy Pareto Frontier", category: "Benchmarks", caption: "Trade-off between Age/Sex accuracy, concept fidelity (r_c), and Excess Leakage Δ across Independent, Sequential, Joint CBM, CEM, Multi-Task, and Black-Box." },
+  { filename: "ood_generalization.png", url: "assets/ood_generalization.png", title: "Zero-Shot OOD Generalization (117,857 ECGs)", category: "OOD Validation", caption: "Zero-shot Age MAE and Sex AUROC across Georgia (8,770), Chapman-Shaoxing (29,336), and CODE-15% (79,751) without OOD fine-tuning." },
+  { filename: "ood_cohort_heatmap.png", url: "assets/ood_cohort_heatmap.png", title: "All-Run OOD Cohort Performance Heatmap", category: "OOD Validation", caption: "Per-cohort Age MAE and Sex AUROC matrix across all 33 models on PTB-XL Fold 10 and the three external cohorts." },
+  { filename: "comparison_100hz_vs_500hz.png", url: "assets/comparison_100hz_vs_500hz.png", title: "Paired 100 Hz vs. Native 500 Hz Comparison", category: "Resolution (500 Hz)", caption: "Paired Fold-10, OOD, and concept fidelity gains from native 500 Hz (T = 5000) waveforms across 9 matched model pairs." },
+  { filename: "concept_fidelity_heatmap.png", url: "assets/concept_fidelity_heatmap.png", title: "38-Concept Per-Concept Fidelity Heatmap", category: "Concept Fidelity", caption: "Per-concept Pearson r / F1 / circular accuracy across all 38 rich heartbeat biomarkers and training regimes." },
+  { filename: "intervention_curves.png", url: "assets/intervention_curves.png", title: "Test-Time Concept Intervention Curves", category: "Interventions", caption: "Oracle GT concept intervention trajectories (k = 0 → K) for Age MAE and Sex AUROC across Independent, Sequential, Joint CBM, and CEM." },
+  { filename: "concept_attributions_age_vs_sex.png", url: "assets/concept_attributions_age_vs_sex.png", title: "Age vs. Sex Concept Attributions", category: "Interpretability", caption: "Learned linear TaskHead weights and counterfactual sensitivities comparing ECG-Age drivers vs. biological Sex drivers." },
+  { filename: "ecg_age_gap_superclasses.png", url: "assets/ecg_age_gap_superclasses.png", title: "ECG-Age Gap (Δ_age) Across Diagnostic Superclasses", category: "Clinical Gap", caption: "Mean ECG-Age gap (ŷ − y) stratified by PTB-XL diagnostic superclass (NORM, MI, STTC, CD, HYP) across model families." },
+  { filename: "leakage_and_uncertainty_overview.png", url: "assets/leakage_and_uncertainty_overview.png", title: "Leakage Probes & Uncertainty Calibration", category: "Leakage & Calibration", caption: "Excess Leakage Δ, CEM embedding residual gain, heteroscedastic + MC-Dropout 1σ/2σ coverage, and error-detection AUROC." },
+  { filename: "single_vs_multitask_and_ood_concepts.png", url: "assets/single_vs_multitask_and_ood_concepts.png", title: "Single- vs. Multi-Task & OOD Concept Transfer", category: "OOD Validation", caption: "Weight alignment between single-task and multi-task bottlenecks alongside zero-shot OOD concept Pearson r across cohorts." },
+  { filename: "concept_task_specificity_map.png", url: "assets/concept_task_specificity_map.png", title: "Concept–Task Specificity Map & LOGO Ablation", category: "Concept Relationships", caption: "Age-dominant vs. Sex-dominant partial correlation quadrant, 7-group standalone power, and Leave-One-Group-Out (LOGO) drops." },
+  { filename: "concept_cross_cohort_and_trajectories.png", url: "assets/concept_cross_cohort_and_trajectories.png", title: "Cross-Cohort Stability & Decade Trajectories", category: "Concept Relationships", caption: "Sex-stratified aging trajectories (mean & IQR) and cross-cohort effect-vector consistency across PTB-XL, Georgia, Chapman, and CODE-15%." },
+  { filename: "concept_model_vs_physiology_alignment.png", url: "assets/concept_model_vs_physiology_alignment.png", title: "Model vs. Physiology Alignment & 38×38 Collinearity", category: "Concept Relationships", caption: "Rank/cosine alignment of CBM weights against ground-truth linear physiology alongside the 38×38 concept collinearity structure." },
+];
+
+function resolveAssetUrl(relUrl) {
+  if (!relUrl) return "";
+  return API_BASE ? `${API_BASE}/${relUrl.replace(/^\//, "")}` : relUrl;
+}
+
+function renderFiguresGallery(figures) {
+  const el = document.getElementById("figures-gallery");
+  const cntEl = document.getElementById("figures-count-label");
+  if (!el) return;
+  const list = Array.isArray(figures) ? figures : [];
+  if (cntEl) cntEl.textContent = `(${list.length} 300-DPI figures)`;
+  if (!list.length) {
+    el.innerHTML = `<div class="hint">No publication figures found in assets/.</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map((fig, idx) => {
+    const src = resolveAssetUrl(fig.url || `assets/${fig.filename}`);
+    return `<article class="figure-card" data-fig-idx="${idx}">
+      <div class="figure-thumb-wrap">
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(fig.title)}" loading="lazy" />
+      </div>
+      <div class="figure-card-body">
+        <div class="figure-card-top">
+          <span class="figure-card-title">${escapeHtml(fig.title)}</span>
+          <span class="figure-card-cat">${escapeHtml(fig.category)}</span>
+        </div>
+        <p class="figure-card-caption">${escapeHtml(fig.caption)}</p>
+      </div>
+    </article>`;
+  }).join("");
+
+  el.querySelectorAll(".figure-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const fig = list[Number(card.dataset.figIdx)];
+      if (fig) openFigureLightbox(fig);
+    });
+  });
+}
+
+function openFigureLightbox(fig) {
+  const modal = document.getElementById("figure-lightbox");
+  if (!modal) return;
+  const src = resolveAssetUrl(fig.url || `assets/${fig.filename}`);
+  document.getElementById("figure-lightbox-cat").textContent = fig.category || "Figure";
+  document.getElementById("figure-lightbox-title").textContent = fig.title || fig.filename;
+  const img = document.getElementById("figure-lightbox-img");
+  img.src = src;
+  img.alt = fig.title || fig.filename;
+  document.getElementById("figure-lightbox-caption").textContent = fig.caption || "";
+  document.getElementById("figure-lightbox-download").href = src;
+  modal.style.display = "flex";
+}
+
+function closeFigureLightbox() {
+  const modal = document.getElementById("figure-lightbox");
+  if (modal) modal.style.display = "none";
 }
 
 function escapeHtml(s) {

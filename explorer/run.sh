@@ -11,16 +11,17 @@ if [[ ! -x "$UVICORN" ]]; then
   exit 1
 fi
 
-MODE="auto"
+MODE="${ECG_EXPLORER_MODE:-${EXPLORER_MODE:-auto}}"
 if [[ "${1:-}" == "--precalc" ]]; then
   MODE="precalc"
   shift
 fi
 
-PORT="${1:-8042}"
-HOST="${2:-127.0.0.1}"
+PORT="${1:-${EXPLORER_PORT:-8042}}"
+HOST="${2:-${EXPLORER_HOST:-127.0.0.1}}"
 
 cd "$REPO_ROOT"
 export ECG_EXPLORER_MODE="$MODE"
+export EXPLORER_MODE="$MODE"
 echo "Starting ECG Age & Sex CBM Explorer (mode=${MODE}) at http://${HOST}:${PORT}"
 exec "$UVICORN" explorer.app:app --host "$HOST" --port "$PORT"

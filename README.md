@@ -2,13 +2,13 @@
 
 Interpretable 12-lead ECG **Age** and **Sex** prediction using Concept Bottleneck Models (CBM), Continuous Concept Embedding Models (CEM), and matched Multi-Task / Black-Box baselines—trained strictly on **PTB-XL** (`strat_fold 1–8 / 9 / 10`) and evaluated zero-shot across **117,857** clean external ECGs (**Georgia 12-Lead ECG**, **Chapman-Shaoxing**, and **CODE-15%**) from [`explainable-ecg-learning/ecg-data-repo`](https://github.com/explainable-ecg-learning/ecg-data-repo).
 
-> **Status**: Complete (`T1`–`T27` done, `v0.9.2`, `40/40` unit tests passing, `33`-run dual-rate `100 Hz` + `500 Hz` PTB-XL Fold-10 + `117,857`-record zero-shot OOD benchmark across `6` model families, `10` benchmark tables in [`experiments/results/summary.md`](experiments/results/summary.md), `7` Concept–Task Relationship tables in [`experiments/results/concept_task_relationships.md`](experiments/results/concept_task_relationships.md), `15` 300-DPI figures in `assets/`, sharded `13.97 MB` Vercel bundle & `3.39 MB` gzipped zero-PyTorch precalc store verified per [`.agents/spec.md`](.agents/spec.md)).
+> **Status**: Complete (`T1`–`T27` done, `v0.9.2`, `40/40` unit tests passing, `33`-run dual-rate `100 Hz` + `500 Hz` PTB-XL Fold-10 + `117,857`-record zero-shot OOD benchmark across `6` model families, `10` benchmark tables in [`experiments/results/summary.md`](experiments/results/summary.md), `7` Concept–Task Relationship tables in [`experiments/results/concept_task_relationships.md`](experiments/results/concept_task_relationships.md), `15` 300-DPI figures in `assets/`, sharded `21.22 MB` Vercel bundle & `3.39 MB` gzipped zero-PyTorch precalc store verified per [`.agents/spec.md`](.agents/spec.md)).
 
 ### Key Findings & Storyline
 
 1. **Amplitude Physics & Rich Concepts Drive Linear Interpretability**: Preserving calibrated physical millivolts (`no per-record z-norm`) and expanding from `minimal` (`12`) → `rich` (`38`) drops `cbm_sequential` Fold-10 Age MAE (`13.04 → 10.83 yr`) and lifts Sex AUROC (`0.594 → 0.781`). Concept–Task relationship analysis shows **Age** and **Sex** rely on distinct physiological groups: `4. Lead-II & U Amps` + `6. Axes & Repolarization` drive Age (`R_amp_II`, `T_amp_II`, `QRS_axis_deg`), whereas `5. Precordial Voltages` (`T_amp_V2`, `ST_dev_ant`, `R_amp_V5`) dominate Sex (`0.706` standalone AUROC; removing it causes the largest LOGO drop of `-0.0820`).
 2. **Pareto Frontier, CBM Training Procedures & Zero-Leakage Auditing**: Comparing Koh et al. (2020) **Independent** (`cbm_independent`: Stage 2 trained strictly on ground-truth concepts `c_gt`), **Sequential** (`cbm_sequential`: Stage 2 trained on frozen predicted `ĉ`), and **Joint** (`cbm_joint`: end-to-end with `RandInt p=0.25`) reveals a clear mechanistic trade-off: `cbm_independent` achieves the closest linear alignment with GT physiology (`Spearman ρ = 0.900–0.941` vs. GT Age Ridge) and best Oracle `k=K` linear head accuracy (`10.907–10.921 yr / 0.763 AUC`), `cbm_sequential` slightly improves un-intervened `k=0` Fold-10 accuracy by adapting to predicted `ĉ` noise (`10.762 yr / 0.777–0.781 AUC`) at zero leakage, `cbm_joint` reaches black-box accuracy (`7.14 yr`) only via heavy residual leakage (`Excess Δ = +6.72 yr / +0.333 AUROC`), and continuous `CEM` achieves top Pareto accuracy at near-zero Excess Leakage (`-0.037 to -0.004 yr`). Across all `33` models, **`minimal_subset_both_cem_500hz`** wins Fold-10 Age MAE (**`7.035 yr`**, `R² = 0.7182`), Fold-10 Sex AUROC (**`0.9246`**), `0_clean` (`6.880 yr / 0.9355`), and zero-shot OOD Age MAE (**`9.478 yr`** across `117,857` ECGs).
-3. **Native `500 Hz` Precision & Biological Consistency**: Raising waveform resolution to `500 Hz` `(12, 5000)` improves Concept Pearson `r` across all `7/7` paired concept-supervised runs while preserving learned attributions (`cbm_sequential` `100` vs. `500 Hz` Cosine `0.921–0.962`; single- vs. multi-task Cosine `0.979–0.990`), and empirical Age/Sex biomarker profiles generalize strongly to Georgia, Chapman-Shaoxing, and CODE-15% (`r = 0.750–0.881`).
+3. **Native `500 Hz` Precision & Biological Consistency**: Raising waveform resolution to `500 Hz` `(12, 5000)` improves Concept Pearson `r` across all `8/8` paired concept-supervised runs while preserving learned attributions (`cbm_sequential` `100` vs. `500 Hz` Cosine `0.921–0.962`; single- vs. multi-task Cosine `0.979–0.990`), and empirical Age/Sex biomarker profiles generalize strongly to Georgia, Chapman-Shaoxing, and CODE-15% (`r = 0.750–0.881`).
 4. **Interactive Exploration, Counterfactuals & Static Parity**: Both the live FastAPI backend and `< 50 MB` static Vercel Explorer (`explorer/`) provide real-time causal concept interventions (`Preserve Coupling`, `Apply GT`, `100 Hz` & `500 Hz` routing, `Best Models` quick-picks) and **Auto Counterfactuals** (`Flip Sex`, `Younger −15 yr`, `Older +15 yr`, `Decade → <40`, `Decade → 75+`, `Flip Sex + Shift Age` via `POST /counterfactual` & mirrored static JS solver) alongside interactive Benchmarks (`00`–`05`) covering leakage audits, Zenodo validation, and Age-vs-Sex concept relationships.
 
 ---
@@ -220,9 +220,9 @@ Audited on `500` PTB-XL records (`500 Hz` NeuroKit2 vs. `100 Hz` Zenodo 7610236 
 The FastAPI + vendored D3 v7 Explorer (`explorer/`) brings together every stage of the study across four views:
 - **Overview (Landing Guide)**: Summarizes study scale (`138,338 ECGs`, `33` models across `6` families, `38` concepts, `100 & 500 Hz`), **What You Can Do Here** (4 one-click workflow cards launching `Sequential CBM`, `Flip Sex` counterfactuals, the 6-family comparison, and the Biomarker Specificity Map), and **Main Study Findings** (CEM Pareto accuracy, Independent vs. Sequential vs. Joint CBM, Age vs. Sex physiology separation, and native `500 Hz` OOD gains) with direct deep links.
 - **Workspace**: Decluttered controls with Dataset / Model / Prev-Next stepper, slim 1-line active-family strip (`Architecture & Training →`), and collapsible drawers for **Quick Picks: Best Models by Task** and **Browse & Filter Records**; view calibrated physical-mV ECGs (`Single Lead` or `12-Lead 4×3`), trigger one-click **Auto Counterfactuals** (`Flip Sex`, `Younger −15 yr`, `Older +15 yr`, `Decade → <40`, `Decade → 75+`, `Flip Sex + Shift Age` with `Max Edits` and `Keep Other Task` controls), and steer **Causal Concept Interventions** (default-focused on the primary amplitude/axis groups for `rich` models with an `Expand All / Collapse All` toggle, `Preserve Coupling`, circular angle sliders, and `Apply GT Concepts`).
-- **Benchmarks (`00`–`05`)**: Filterable `33`-run Fold-10 and OOD tables, Best-Models overview cards, interactive intervention curves, superclass `Δ_age` gaps, collapsible Zenodo 7610236 audit drawer (`04`), and interactive **Concept–Task Relationships (`05`)** (Age-vs-Sex quadrant scatter, 7-group Predictive Power + LOGO drops, Sex×Age decade trajectories with IQR ribbons, Cross-Cohort Profile Alignment, Model Alignment, and Collinearity).
+- **Benchmarks (`00`–`06`)**: Filterable `33`-run Fold-10 and OOD tables, Best-Models overview cards, interactive intervention curves, superclass `Δ_age` gaps, collapsible Zenodo 7610236 audit drawer (`04`), interactive **Concept–Task Relationships (`05`)** (Age-vs-Sex quadrant scatter, 7-group Predictive Power + LOGO drops, Sex×Age decade trajectories with IQR ribbons, Cross-Cohort Profile Alignment, Model Alignment, and Collinearity), and **Publication Figures Gallery (`06`, 15 300-DPI PNGs + lightbox)**.
 - **Architecture & Training (`CBM & CEM`)**: Interactive visual flow diagrams, equations, gradient-isolation notes, side-by-side **6-Family Architectural Comparison & Intervention Mechanics** table (`33`-run `rich · 500 Hz` metrics, leakage badges, steerability & live active-row highlight) with one-click `Load Best →` actions, plus full 4-row training-schedule diagrams (`2-Stage Independent c_gt → y` vs. `2-Stage Sequential ĉ.detach() → y` vs. `1-Stage Joint + RandInt` vs. `Baselines`), `ConceptLoss` / `TaskLoss` breakdowns, and augmentation/split specs.
-- **Zero-Cold-Start Sharded Static Vercel & Zero-PyTorch Precalc Mode**: Exports `48` curated ECGs (`100 Hz` display waveforms + precomputed `100/500 Hz` predictions across `33` models + JS CBM/CEM linear heads + precalculated default counterfactuals) into lazy-loaded shards (`explorer/vercel/static/`: `manifest.json` `513.1 KB`, first record `268.3 KB`, `13.97 MB < 50 MB` total) with `?api=https://...` live-backend passthrough, plus a gzipped `3.39 MB` precalculated store (`explorer/precalc/`) for ultra-fast zero-PyTorch/zero-HDF5 Docker & FastAPI deployment (`ECG_EXPLORER_MODE=precalc`, `./explorer/run.sh --precalc`, `docker-compose.precalc.yml`).
+- **Zero-Cold-Start Sharded Static Vercel & Zero-PyTorch Precalc Mode**: Exports `48` curated ECGs (`100 Hz` display waveforms + precomputed `100/500 Hz` predictions across `33` models + JS CBM/CEM linear heads + precalculated default counterfactuals) into lazy-loaded shards (`explorer/vercel/static/`: `manifest.json` `513.1 KB`, first record `268.3 KB`, plus `15` PNGs in `assets/`, `21.22 MB < 50 MB` total) with `?api=https://...` live-backend passthrough, plus a gzipped `3.39 MB` precalculated store (`explorer/precalc/`) for ultra-fast zero-PyTorch/zero-HDF5 Docker & FastAPI deployment (`ECG_EXPLORER_MODE=precalc`, `./explorer/run.sh --precalc`, `docker-compose.precalc.yml`).
 
 ```bash
 # 1. Activate environment
@@ -239,7 +239,7 @@ docker compose up --build
 # GPU: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
 # Zero-PyTorch Precalc: docker compose -f docker-compose.precalc.yml up --build
 
-# Or build sharded static Vercel bundle (13.97 MB < 50 MB) + gzipped precalc store (3.39 MB; use --reuse-precalc for ~3s incremental updates)
+# Or build sharded static Vercel bundle (21.22 MB < 50 MB) + gzipped precalc store (3.39 MB; use --reuse-precalc for ~3s incremental updates)
 .venv/bin/python explorer/build_vercel.py --cache-dir data/cache/full --cache-dir-500hz data/cache/full_500hz --runs-dir runs/full --out-dir explorer/vercel --precalc-dir explorer/precalc
 # Or unpack directly from committed explorer/precalc/ in < 1s (zero third-party deps; auto-run by explorer/vercel.json with Root Directory = explorer)
 (cd explorer && python3 build_vercel_from_precalc.py --precalc-dir precalc --out-dir vercel)
@@ -268,7 +268,7 @@ experiments/
   results/                       # Observed 33-run summary.{json,md} (10 tables) & concept_task_relationships.{json,md} (7 tables)
 explorer/
   app.py                         # FastAPI backend (live PyTorch + zero-PyTorch ECG_EXPLORER_MODE=precalc w/ LRU caches)
-  index.html                     # Editorial D3 v7 UI (Workspace, Benchmarks & Relationships, and CBM/CEM Architecture Guide)
+  index.html                     # Editorial D3 v7 UI (Overview, Workspace, Benchmarks & Relationships + Figures Gallery, and Architecture & Training)
   static/                        # Vendored d3.v7.min.js, styles.css, main.js (sharded lazy loader + static CBM/CEM JS)
   precalc/                       # Gzipped sharded precalculated snapshot (3.39 MB) for fast zero-PyTorch deployment
   run.sh                         # Local Uvicorn launcher ([--precalc] [PORT] [HOST])
@@ -290,3 +290,24 @@ tests/                           # test_{counterfactuals,schema,data,models,eval
 .dockerignore                    # Docker context exclusions
 requirements.txt                 # Core PyTorch & ECG dependencies
 ```
+
+---
+
+## Related Repositories
+
+| Repository | Focus | Explorer Port |
+|---|---|---|
+| [`explainable-ecg-learning/ecg-data-repo`](https://github.com/explainable-ecg-learning/ecg-data-repo) | Harmonized PTB-XL, Zenodo 7610236, Georgia, Chapman-Shaoxing & CODE-15% datasets and quality audits | — |
+| [`explainable-ecg-learning/ecg-heartbeat-cbm`](https://github.com/explainable-ecg-learning/ecg-heartbeat-cbm) | Per-timestamp 100 Hz soft-segmentation & window heartbeat completeness CBM/CEM | `8040` |
+| [`explainable-ecg-learning/ecg-age-sex-cbm`](https://github.com/explainable-ecg-learning/ecg-age-sex-cbm) *(this repo)* | 12-lead calibrated-mV ECG Age & Sex CBM/CEM (`100/500 Hz`, 38 concepts) | `8042` |
+| [`explainable-ecg-learning/ecg-conditions-cbm`](https://github.com/explainable-ecg-learning/ecg-conditions-cbm) | Multi-label cardiac conditions (`superdiagnostic`/`subdiagnostic`/`rhythm`) CBM/CEM (`100/500 Hz`, 12–87 concepts) | `8044` |
+
+---
+
+## References
+
+- **PTB-XL Dataset**: Wagner et al., *PTB-XL, a large publicly available electrocardiography dataset*, Scientific Data (2020).
+- **PTB-XL Soft Segmentations**: Wagner, Mehari et al., [Zenodo 7610236](https://zenodo.org/records/7610236) (U-Net distilled from [KIT-IBT/ECGdeli](https://github.com/KIT-IBT/ECGdeli)).
+- **Concept Bottleneck Models**: Koh et al., *Concept Bottleneck Models*, ICML (2020).
+- **Concept Embedding Models**: Espinosa Zarlenga et al., *Concept Embedding Models: Beyond the Accuracy-Explainability Trade-Off*, NeurIPS (2022).
+- **Harmonized ECG Corpus & Quality Audits**: [`explainable-ecg-learning/ecg-data-repo`](https://github.com/explainable-ecg-learning/ecg-data-repo).

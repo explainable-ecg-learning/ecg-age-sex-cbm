@@ -48,6 +48,7 @@ from explorer.app import (  # noqa: E402
     CONCEPT_SET_RANK,
     MODEL_TYPE_RANK,
     TASK_RANK,
+    _list_available_figures,
     _read_model_metadata,
     compute_best_models,
 )
@@ -930,6 +931,7 @@ def _build_vercel_bundle_impl(
         "zenodo_audit": _load_json_if_exists(
             REPO_ROOT / "runs" / "validation" / "zenodo_extractor_audit" / "summary.json"
         ),
+        "figures": _list_available_figures(REPO_ROOT / "assets"),
     }
 
     records_index = [
@@ -967,6 +969,15 @@ def _build_vercel_bundle_impl(
 
     _write_json_shards(static_out, manifest, benchmarks, records_out, compress=False)
 
+    assets_src = REPO_ROOT / "assets"
+    assets_out = out_dir / "assets"
+    if assets_out.exists():
+        shutil.rmtree(assets_out)
+    if assets_src.is_dir():
+        assets_out.mkdir(parents=True, exist_ok=True)
+        for png_path in sorted(assets_src.glob("*.png")):
+            shutil.copy2(png_path, assets_out / png_path.name)
+
     if (EXPLORER_DIR / "index.html").exists():
         _rewrite_static_html(EXPLORER_DIR / "index.html", out_dir / "index.html")
 
@@ -977,6 +988,10 @@ def _build_vercel_bundle_impl(
             {
                 "source": "/static/records/(.*)",
                 "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400"}],
+            },
+            {
+                "source": "/assets/(.*)",
+                "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}],
             },
             {
                 "source": "/static/(.*)",

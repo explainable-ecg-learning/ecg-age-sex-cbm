@@ -11,11 +11,38 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import json
 import shutil
 import time
 from pathlib import Path
+from typing import Dict, Optional
 
 EXPLORER_DIR = Path(__file__).resolve().parent
+
+
+def _static_vercel_headers() -> Dict[str, object]:
+    return {
+        "$schema": "https://openapi.vercel.sh/vercel.json",
+        "cleanUrls": True,
+        "headers": [
+            {
+                "source": "/static/records/(.*)",
+                "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400"}],
+            },
+            {
+                "source": "/assets/(.*)",
+                "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}],
+            },
+            {
+                "source": "/static/(.*)",
+                "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400"}],
+            },
+            {
+                "source": "/static/d3.v7.min.js",
+                "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}],
+            },
+        ],
+    }
 
 
 def _rewrite_static_html(src_html: Path, dst_html: Path) -> None:
@@ -34,6 +61,7 @@ def _rewrite_static_html(src_html: Path, dst_html: Path) -> None:
 def build_from_precalc(
     precalc_dir: Path = EXPLORER_DIR / "precalc",
     out_dir: Path = EXPLORER_DIR / "vercel",
+    assets_dir: Optional[Path] = None,
 ) -> Path:
     t0 = time.perf_counter()
     if not precalc_dir.is_dir():
@@ -44,6 +72,7 @@ def build_from_precalc(
     if not index_src.is_file():
         raise FileNotFoundError(f"Required HTML template not found: {index_src}")
 
+    out_dir.mkdir(parents=True, exist_ok=True)
     static_out = out_dir / "static"
     if static_out.exists():
         shutil.rmtree(static_out)
@@ -71,7 +100,27 @@ def build_from_precalc(
             shutil.copy2(src_path, dst_path)
             n_unpacked += 1
 
+    # Copy publication PNG figures when available (supports both repo-root and explorer-only builds)
+    resolved_assets: Optional[Path] = assets_dir
+    if resolved_assets is None:
+        for cand in (EXPLORER_DIR.parent / "assets", EXPLORER_DIR / "assets"):
+            if cand.is_dir():
+                resolved_assets = cand
+                break
+    assets_out = out_dir / "assets"
+    if assets_out.exists():
+        shutil.rmtree(assets_out)
+    n_assets = 0
+    if resolved_assets is not None and resolved_assets.is_dir():
+        assets_out.mkdir(parents=True, exist_ok=True)
+        for png_path in sorted(resolved_assets.glob("*.png")):
+            shutil.copy2(png_path, assets_out / png_path.name)
+            n_assets += 1
+
     _rewrite_static_html(index_src, out_dir / "index.html")
+    (out_dir / "vercel.json").write_text(
+        json.dumps(_static_vercel_headers(), indent=2) + "\n", encoding="utf-8"
+    )
 
     assert (out_dir / "index.html").is_file(), "Missing output index.html"
     assert (static_out / "manifest.json").is_file(), "Missing static/manifest.json"
@@ -84,7 +133,7 @@ def build_from_precalc(
     assert total_mb < 50.0, f"Vercel output exceeded 50 MB limit: {total_mb:.2f} MB"
 
     print(
-        f"Unpacked {n_unpacked} JSON files ({len(record_files)} records) from {precalc_dir} -> {out_dir} "
+        f"Unpacked {n_unpacked} JSON files ({len(record_files)} records, {n_assets} PNGs) from {precalc_dir} -> {out_dir} "
         f"in {time.perf_counter() - t0:.2f}s | Total size: {total_mb:.2f} MB"
     )
     return out_dir
@@ -94,8 +143,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build static Vercel Explorer bundle from precalc/.json.gz using stdlib only.")
     parser.add_argument("--precalc-dir", type=Path, default=EXPLORER_DIR / "precalc")
     parser.add_argument("--out-dir", type=Path, default=EXPLORER_DIR / "vercel")
+    parser.add_argument("--assets-dir", type=Path, default=None)
     args = parser.parse_args()
-    build_from_precalc(precalc_dir=args.precalc_dir, out_dir=args.out_dir)
+    build_from_precalc(precalc_dir=args.precalc_dir, out_dir=args.out_dir, assets_dir=args.assets_dir)
 
 
 if __name__ == "__main__":

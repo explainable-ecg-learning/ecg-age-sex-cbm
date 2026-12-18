@@ -697,6 +697,19 @@
           <div class="hint">Loading concept–task relationships…</div>
         </div>
       </section>
+
+      <!-- 06: Publication Figures Gallery (300 DPI) -->
+      <section class="card" id="bench-figures-section">
+        <div class="section-header">
+          <h2 class="cv-heading">
+            <span class="act-num">06</span> Publication Figures Gallery (300 DPI)
+            <span id="figures-count-label" class="meta-label"></span>
+          </h2>
+        </div>
+        <div id="figures-gallery" class="figures-gallery">
+          <div class="hint">Loading publication figures…</div>
+        </div>
+      </section>
     </section>
 
     <!-- ════════════════════════════════════════════════════════════════════ -->
@@ -1400,6 +1413,27 @@
         </div>
       </section>
     </section>
+
+    <!-- Figure Lightbox Modal -->
+    <div id="figure-lightbox" class="figure-lightbox" role="dialog" aria-modal="true" aria-labelledby="figure-lightbox-title" style="display:none">
+      <div class="figure-lightbox-backdrop" id="figure-lightbox-backdrop"></div>
+      <div class="figure-lightbox-dialog">
+        <div class="figure-lightbox-head">
+          <div>
+            <span id="figure-lightbox-cat" class="p-pill"></span>
+            <h3 id="figure-lightbox-title">Figure</h3>
+          </div>
+          <div class="viewer-toolbar">
+            <a id="figure-lightbox-download" class="secondary-btn small-btn" href="#" target="_blank" rel="noopener">Open Full PNG ↗</a>
+            <button id="figure-lightbox-close" class="secondary-btn small-btn" type="button">Close ✕</button>
+          </div>
+        </div>
+        <div class="figure-lightbox-body">
+          <img id="figure-lightbox-img" src="" alt="" />
+        </div>
+        <p id="figure-lightbox-caption" class="figure-lightbox-caption"></p>
+      </div>
+    </div>
 
     <footer class="minimal-footer">
       <div class="minimal-footer-row">

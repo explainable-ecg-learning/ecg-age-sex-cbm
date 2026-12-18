@@ -15,7 +15,6 @@ __pycache__
 checkpoints/
 runs/
 data/
-assets/
 explorer/vercel/
 experiments/*
 !experiments/results

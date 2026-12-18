@@ -324,6 +324,14 @@ class TestExplorerAPI(unittest.TestCase):
         self.assertIn("summary", data)
         self.assertIn("concept_relationships", data)
         self.assertIn("zenodo_audit", data)
+        self.assertIn("figures", data)
+        self.assertEqual(len(data["figures"]), 15)
+        r_asset = self.client.get("/assets/benchmark_ptbxl.png")
+        self.assertEqual(r_asset.status_code, 200)
+        r_html = self.client.get("/")
+        self.assertEqual(r_html.status_code, 200)
+        self.assertIn("figures-gallery", r_html.text)
+        self.assertIn("figure-lightbox", r_html.text)
         if (Path("experiments/results/concept_task_relationships.json")).exists():
             self.assertIsInstance(data["concept_relationships"], dict)
             self.assertIn("cohorts", data["concept_relationships"])
@@ -693,8 +701,10 @@ with TestClient(app) as c:
 print("ZERO_TORCH_OK")
 """
         env = os.environ.copy()
-        env["ECG_EXPLORER_MODE"] = "precalc"
-        env["ECG_PRECALC_DIR"] = str(self.precalc_dir)
+        env["EXPLORER_MODE"] = "precalc"
+        env["PRECALC_DIR"] = str(self.precalc_dir)
+        env.pop("ECG_EXPLORER_MODE", None)
+        env.pop("ECG_PRECALC_DIR", None)
         proc = subprocess.run(
             [sys.executable, "-c", script],
             env=env,
@@ -751,6 +761,9 @@ print("STDLIB_BUILD_OK")
             self.assertTrue((out_dir / "static" / "manifest.json").is_file())
             self.assertTrue((out_dir / "static" / "benchmarks.json").is_file())
             self.assertTrue(any((out_dir / "static" / "records").rglob("*.json")))
+            self.assertTrue((out_dir / "assets" / "benchmark_ptbxl.png").is_file())
+            self.assertIn("figures-gallery", html)
+            self.assertIn("figure-lightbox", html)
 
 
 if __name__ == "__main__":

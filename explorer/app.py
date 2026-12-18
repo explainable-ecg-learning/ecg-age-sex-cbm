@@ -67,6 +67,110 @@ logger = logging.getLogger(__name__)
 EXPLORER_DIR = Path(__file__).resolve().parent
 STATIC_DIR = EXPLORER_DIR / "static"
 INDEX_PATH = EXPLORER_DIR / "index.html"
+ASSETS_DIR = REPO_ROOT / "assets"
+
+PUBLICATION_FIGURES: List[Dict[str, str]] = [
+    {
+        "filename": "cohort_demographics_overview.png",
+        "title": "Cohort Demographics Overview (138,338 ECGs)",
+        "category": "Cohorts & Splits",
+        "caption": "Age distributions, sex balance, and 0_clean quality stratification across PTB-XL (Folds 1–10) and zero-shot OOD cohorts (Georgia, Chapman-Shaoxing, CODE-15%).",
+    },
+    {
+        "filename": "benchmark_ptbxl.png",
+        "title": "PTB-XL Fold-10 Benchmark (Age MAE & Sex AUROC)",
+        "category": "Benchmarks",
+        "caption": "Fold-10 ECG-Age MAE and Sex AUROC across minimal (12), minimal_subset (12), and rich (38) concept bottlenecks and all 6 model families.",
+    },
+    {
+        "filename": "pareto_interpretability_vs_accuracy.png",
+        "title": "Interpretability vs. Accuracy Pareto Frontier",
+        "category": "Benchmarks",
+        "caption": "Trade-off between Age/Sex accuracy, concept fidelity (r_c), and Excess Leakage Δ across Independent, Sequential, Joint CBM, CEM, Multi-Task, and Black-Box.",
+    },
+    {
+        "filename": "ood_generalization.png",
+        "title": "Zero-Shot OOD Generalization (117,857 ECGs)",
+        "category": "OOD Validation",
+        "caption": "Zero-shot Age MAE and Sex AUROC across Georgia (8,770), Chapman-Shaoxing (29,336), and CODE-15% (79,751) without OOD fine-tuning.",
+    },
+    {
+        "filename": "ood_cohort_heatmap.png",
+        "title": "All-Run OOD Cohort Performance Heatmap",
+        "category": "OOD Validation",
+        "caption": "Per-cohort Age MAE and Sex AUROC matrix across all 33 models on PTB-XL Fold 10 and the three external cohorts.",
+    },
+    {
+        "filename": "comparison_100hz_vs_500hz.png",
+        "title": "Paired 100 Hz vs. Native 500 Hz Comparison",
+        "category": "Resolution (500 Hz)",
+        "caption": "Paired Fold-10, OOD, and concept fidelity gains from native 500 Hz (T = 5000) waveforms across 9 matched model pairs.",
+    },
+    {
+        "filename": "concept_fidelity_heatmap.png",
+        "title": "38-Concept Per-Concept Fidelity Heatmap",
+        "category": "Concept Fidelity",
+        "caption": "Per-concept Pearson r / F1 / circular accuracy across all 38 rich heartbeat biomarkers and training regimes.",
+    },
+    {
+        "filename": "intervention_curves.png",
+        "title": "Test-Time Concept Intervention Curves",
+        "category": "Interventions",
+        "caption": "Oracle GT concept intervention trajectories (k = 0 → K) for Age MAE and Sex AUROC across Independent, Sequential, Joint CBM, and CEM.",
+    },
+    {
+        "filename": "concept_attributions_age_vs_sex.png",
+        "title": "Age vs. Sex Concept Attributions",
+        "category": "Interpretability",
+        "caption": "Learned linear TaskHead weights and counterfactual sensitivities comparing ECG-Age drivers vs. biological Sex drivers.",
+    },
+    {
+        "filename": "ecg_age_gap_superclasses.png",
+        "title": "ECG-Age Gap (Δ_age) Across Diagnostic Superclasses",
+        "category": "Clinical Gap",
+        "caption": "Mean ECG-Age gap (ŷ − y) stratified by PTB-XL diagnostic superclass (NORM, MI, STTC, CD, HYP) across model families.",
+    },
+    {
+        "filename": "leakage_and_uncertainty_overview.png",
+        "title": "Leakage Probes & Uncertainty Calibration",
+        "category": "Leakage & Calibration",
+        "caption": "Excess Leakage Δ, CEM embedding residual gain, heteroscedastic + MC-Dropout 1σ/2σ coverage, and error-detection AUROC.",
+    },
+    {
+        "filename": "single_vs_multitask_and_ood_concepts.png",
+        "title": "Single- vs. Multi-Task & OOD Concept Transfer",
+        "category": "OOD Validation",
+        "caption": "Weight alignment between single-task and multi-task bottlenecks alongside zero-shot OOD concept Pearson r across cohorts.",
+    },
+    {
+        "filename": "concept_task_specificity_map.png",
+        "title": "Concept–Task Specificity Map & LOGO Ablation",
+        "category": "Concept Relationships",
+        "caption": "Age-dominant vs. Sex-dominant partial correlation quadrant, 7-group standalone power, and Leave-One-Group-Out (LOGO) drops.",
+    },
+    {
+        "filename": "concept_cross_cohort_and_trajectories.png",
+        "title": "Cross-Cohort Stability & Decade Trajectories",
+        "category": "Concept Relationships",
+        "caption": "Sex-stratified aging trajectories (mean & IQR) and cross-cohort effect-vector consistency across PTB-XL, Georgia, Chapman, and CODE-15%.",
+    },
+    {
+        "filename": "concept_model_vs_physiology_alignment.png",
+        "title": "Model vs. Physiology Alignment & 38×38 Collinearity",
+        "category": "Concept Relationships",
+        "caption": "Rank/cosine alignment of CBM weights against ground-truth linear physiology alongside the 38×38 concept collinearity structure.",
+    },
+]
+
+
+def _list_available_figures(assets_dir: Path) -> List[Dict[str, str]]:
+    if not assets_dir.exists():
+        return []
+    items: List[Dict[str, str]] = []
+    for spec in PUBLICATION_FIGURES:
+        if (assets_dir / spec["filename"]).exists():
+            items.append({**spec, "url": f"assets/{spec['filename']}"})
+    return items
 DEVICE: Any = (
     torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if (_HAS_LIVE_DEPS and torch is not None)
@@ -101,16 +205,17 @@ MAX_RECORD_CACHE = max(8, int(os.environ.get("ECG_RECORD_CACHE_SIZE", "64")))
 MAX_RESPONSE_CACHE = max(16, int(os.environ.get("ECG_RESPONSE_CACHE_SIZE", "128")))
 
 
-def _resolve_env_path(env_key: str) -> Optional[Path]:
-    raw = os.environ.get(env_key, "").strip()
-    if not raw:
-        return None
-    p = Path(raw)
-    return p if p.is_absolute() else (REPO_ROOT / p)
+def _resolve_env_path(*env_keys: str) -> Optional[Path]:
+    for env_key in env_keys:
+        raw = os.environ.get(env_key, "").strip()
+        if raw:
+            p = Path(raw)
+            return p if p.is_absolute() else (REPO_ROOT / p)
+    return None
 
 
 def _detect_cache_dir() -> Path:
-    override = _resolve_env_path("ECG_CACHE_DIR")
+    override = _resolve_env_path("ECG_CACHE_DIR", "CACHE_DIR")
     if override is not None:
         return override
     full_dir = REPO_ROOT / "data" / "cache" / "full"
@@ -120,7 +225,7 @@ def _detect_cache_dir() -> Path:
 
 
 def _detect_cache_dir_500hz(base_cache_dir: Path) -> Optional[Path]:
-    override = _resolve_env_path("ECG_CACHE_DIR_500HZ")
+    override = _resolve_env_path("ECG_CACHE_DIR_500HZ", "CACHE_DIR_500HZ")
     if override is not None:
         return override
     sibling = base_cache_dir.parent / f"{base_cache_dir.name}_500hz"
@@ -130,7 +235,7 @@ def _detect_cache_dir_500hz(base_cache_dir: Path) -> Optional[Path]:
 
 
 def _detect_runs_dir() -> Path:
-    override = _resolve_env_path("ECG_RUNS_DIR")
+    override = _resolve_env_path("ECG_RUNS_DIR", "RUNS_DIR")
     if override is not None:
         return override
     full_dir = REPO_ROOT / "runs" / "full"
@@ -146,7 +251,7 @@ def _has_valid_precalc(path: Optional[Path]) -> bool:
 
 
 def _detect_precalc_dir() -> Optional[Path]:
-    override = _resolve_env_path("ECG_PRECALC_DIR")
+    override = _resolve_env_path("ECG_PRECALC_DIR", "PRECALC_DIR", "EXPLORER_PRECALC_DIR")
     if override is not None:
         return override
     for cand in (EXPLORER_DIR / "precalc", EXPLORER_DIR / "vercel" / "static"):
@@ -159,7 +264,7 @@ CACHE_DIR: Path = _detect_cache_dir()
 CACHE_DIR_500HZ: Optional[Path] = _detect_cache_dir_500hz(CACHE_DIR)
 RUNS_DIR: Path = _detect_runs_dir()
 PRECALC_DIR: Optional[Path] = _detect_precalc_dir()
-EXPLORER_MODE: str = os.environ.get("ECG_EXPLORER_MODE", "auto").strip().lower()
+EXPLORER_MODE: str = (os.environ.get("ECG_EXPLORER_MODE") or os.environ.get("EXPLORER_MODE") or "auto").strip().lower()
 
 
 def _resolve_is_precalc_mode() -> bool:
@@ -1138,6 +1243,8 @@ class _PrecalcStore:
                 ),
                 "zenodo_audit": None,
             }
+        if not bm.get("figures"):
+            bm = {**bm, "figures": _list_available_figures(ASSETS_DIR)}
         with self._lock:
             self._benchmarks = bm
         return bm
@@ -1657,6 +1764,8 @@ app.add_middleware(
 
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if ASSETS_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
 class InferRequest(BaseModel):
@@ -2261,4 +2370,5 @@ def benchmarks():
         "summary": summary,
         "concept_relationships": relationships,
         "zenodo_audit": zenodo_audit,
+        "figures": _list_available_figures(ASSETS_DIR),
     }

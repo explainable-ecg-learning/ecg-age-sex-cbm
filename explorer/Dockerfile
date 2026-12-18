@@ -27,6 +27,7 @@ RUN pip install --upgrade pip \
 COPY src/ /app/src/
 COPY configs/ /app/configs/
 COPY explorer/ /app/explorer/
+COPY assets/ /app/assets/
 COPY experiments/ /app/experiments/
 
 # Create runtime mount points and run as non-root user

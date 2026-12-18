@@ -32,6 +32,7 @@ COPY explorer/app.py /app/explorer/app.py
 COPY explorer/index.html /app/explorer/index.html
 COPY explorer/static/ /app/explorer/static/
 COPY explorer/precalc/ /app/explorer/precalc/
+COPY assets/ /app/assets/
 
 RUN useradd --create-home --shell /bin/bash appuser \
     && chown -R appuser:appuser /app
